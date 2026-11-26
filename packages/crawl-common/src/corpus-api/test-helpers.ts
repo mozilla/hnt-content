@@ -23,6 +23,7 @@ export const CLIENT_OPTS = {
   jwkJson: TEST_JWK,
   issuer: 'https://getpocket.com',
   audience: 'https://admin-api.test/',
+  publicEndpoint: 'https://client-api.test/',
 };
 
 export const UPDATE_APPROVED_CORPUS_ITEM_INPUT: UpdateApprovedCorpusItemInput =
@@ -60,12 +61,11 @@ export function mockResponse(body: unknown, status = 200): Response {
 export const SCHEDULED_SURFACE_GUID = 'NEW_TAB_EN_US';
 
 const LIVE_1 = {
-  externalId: 'ext-1',
+  id: 'ext-1',
   url: 'https://example.com/live-1',
   title: 'Live One',
   excerpt: 'Excerpt one.',
   authors: [{ name: 'Jane Doe' }],
-  status: 'CORPUS',
   language: 'EN',
   publisher: 'Example News',
   imageUrl: 'https://s3.amazonaws.com/live-1.jpg',
@@ -74,25 +74,24 @@ const LIVE_1 = {
 };
 
 /**
- * getSectionsWithSectionItems response with two LIVE sections (the
- * second repeats LIVE_1 to exercise URL de-duplication) plus a DISABLED
- * and a SCHEDULED (not-yet-live) section whose items must be skipped.
+ * getSections response with two ML sections that share LIVE_1, plus a
+ * custom section whose items must be skipped.
  */
-export const SECTION_ITEMS_SUCCESS_BODY = {
+export const SECTIONS_SUCCESS_BODY = {
   data: {
-    getSectionsWithSectionItems: [
+    getSections: [
       {
-        status: 'LIVE',
+        externalId: 'tech',
+        createSource: 'ML',
         sectionItems: [
-          { approvedItem: LIVE_1 },
+          { corpusItem: LIVE_1 },
           {
-            approvedItem: {
-              externalId: 'ext-2',
+            corpusItem: {
+              id: 'ext-2',
               url: 'https://example.com/live-2',
               title: 'Live Two',
               excerpt: 'Excerpt two.',
               authors: [{ name: 'John Roe' }, { name: 'Amy Lee' }],
-              status: 'CORPUS',
               language: 'DE',
               publisher: 'Example DE',
               imageUrl: 'https://s3.amazonaws.com/live-2.jpg',
@@ -103,17 +102,17 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
         ],
       },
       {
-        status: 'LIVE',
+        externalId: 'sports',
+        createSource: 'ML',
         sectionItems: [
-          { approvedItem: LIVE_1 },
+          { corpusItem: LIVE_1 },
           {
-            approvedItem: {
-              externalId: 'ext-3',
+            corpusItem: {
+              id: 'ext-3',
               url: 'https://example.com/live-3',
               title: 'Live Three',
               excerpt: 'Excerpt three.',
               authors: [],
-              status: 'RECOMMENDATION',
               language: 'FR',
               publisher: 'Example FR',
               imageUrl: 'https://s3.amazonaws.com/live-3.jpg',
@@ -124,39 +123,19 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
         ],
       },
       {
-        status: 'DISABLED',
+        externalId: 'long-reads',
+        createSource: 'MANUAL',
         sectionItems: [
           {
-            approvedItem: {
-              externalId: 'ext-4',
-              url: 'https://example.com/disabled',
-              title: 'Disabled',
+            corpusItem: {
+              id: 'ext-4',
+              url: 'https://example.com/custom',
+              title: 'Custom',
               excerpt: 'Skip me.',
-              authors: [{ name: 'Nobody' }],
-              status: 'CORPUS',
+              authors: [{ name: 'Editor' }],
               language: 'EN',
               publisher: 'Example',
               imageUrl: 'https://s3.amazonaws.com/x.jpg',
-              topic: 'NEWS',
-              isTimeSensitive: false,
-            },
-          },
-        ],
-      },
-      {
-        status: 'SCHEDULED',
-        sectionItems: [
-          {
-            approvedItem: {
-              externalId: 'ext-5',
-              url: 'https://example.com/scheduled',
-              title: 'Scheduled',
-              excerpt: 'Not live yet.',
-              authors: [{ name: 'Future' }],
-              status: 'CORPUS',
-              language: 'EN',
-              publisher: 'Example',
-              imageUrl: 'https://s3.amazonaws.com/s.jpg',
               topic: 'NEWS',
               isTimeSensitive: false,
             },

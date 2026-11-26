@@ -3,9 +3,10 @@ import type { JWK } from 'jose';
 import pRetry from 'p-retry';
 import type {
   JwkWithKid,
-  ApiApprovedCorpusItem,
+  ApiCorpusItem,
   ApiSection,
   CorpusApiClientOptions,
+  LiveSection,
   UpdateApprovedCorpusItemInput,
   UpdateApprovedCorpusItemResponse,
 } from './types.js';
@@ -55,6 +56,7 @@ export class CorpusApiError extends Error {
 
 // Module-level state.
 let endpoint: string | undefined;
+let publicEndpoint: string;
 let clientName: string;
 let clientVersion: string;
 let privateKey: CryptoKey | Uint8Array;
@@ -78,6 +80,7 @@ export async function initCorpusApiClient(
   opts: CorpusApiClientOptions = crawlConfig.corpusApi,
 ): Promise<void> {
   endpoint = opts.endpoint;
+  publicEndpoint = opts.publicEndpoint;
   issuer = opts.issuer;
   audience = opts.audience;
   clientName = opts.clientName ?? DEFAULT_CLIENT_NAME;
@@ -144,12 +147,13 @@ async function getToken(): Promise<string> {
 }
 
 /**
- * Execute a GraphQL operation against the Corpus Admin API and return
- * its data payload. Retries transient 5xx and network errors with
- * exponential backoff and fails fast on 4xx and GraphQL errors. label
- * names the operation in error messages.
+ * Execute a GraphQL operation against the Corpus Admin API, or the public
+ * API without a JWT, and return its data payload. Retries transient 5xx
+ * and network errors with exponential backoff and fails fast on 4xx and
+ * GraphQL errors. label names the operation in error messages.
  */
 async function graphqlRequest<T>(
+  api: 'admin' | 'public',
   query: string,
   variables: Record<string, unknown>,
   label: string,
@@ -161,17 +165,21 @@ async function graphqlRequest<T>(
     );
   }
 
+  const url = api === 'admin' ? endpoint : publicEndpoint;
+
   return pRetry(
     async () => {
-      const token = await getToken();
-      const response = await fetch(endpoint!, {
+      const headers: Record<string, string> = {
+        'content-type': 'application/json',
+        'apollographql-client-name': clientName,
+        'apollographql-client-version': clientVersion,
+      };
+      if (api === 'admin') {
+        headers.authorization = `Bearer ${await getToken()}`;
+      }
+      const response = await fetch(url, {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${token}`,
-          'apollographql-client-name': clientName,
-          'apollographql-client-version': clientVersion,
-        },
+        headers,
         body: JSON.stringify({ query, variables }),
         signal: AbortSignal.timeout(30_000),
       });
@@ -248,7 +256,7 @@ export async function updateApprovedCorpusItem(
 ): Promise<UpdateApprovedCorpusItemResponse> {
   const data = await graphqlRequest<{
     updateApprovedCorpusItem?: UpdateApprovedCorpusItemResponse;
-  }>(UPDATE_MUTATION, { data: input }, 'updateApprovedCorpusItem');
+  }>('admin', UPDATE_MUTATION, { data: input }, 'updateApprovedCorpusItem');
 
   if (!data.updateApprovedCorpusItem) {
     throw new CorpusApiError('No data returned for updateApprovedCorpusItem');
@@ -256,20 +264,20 @@ export async function updateApprovedCorpusItem(
   return data.updateApprovedCorpusItem;
 }
 
-const SECTION_ITEMS_QUERY = `
-  query GetScheduledSectionItems($scheduledSurfaceGuid: ID!) {
-    getSectionsWithSectionItems(scheduledSurfaceGuid: $scheduledSurfaceGuid) {
-      status
+const SECTIONS_QUERY = `
+  query GetSections($filters: SectionFilters!) {
+    getSections(filters: $filters) {
+      externalId
+      createSource
       sectionItems {
-        approvedItem {
-          externalId
+        corpusItem {
+          id
           url
           title
           excerpt
           authors {
             name
           }
-          status
           language
           publisher
           imageUrl
@@ -282,56 +290,45 @@ const SECTION_ITEMS_QUERY = `
 `;
 
 /**
- * Fetch the currently scheduled live articles for a New Tab surface via
- * the Corpus Admin API sections query, mirroring the legacy
- * HydrateSectionItems read. Flattens the items of each LIVE section to
- * LiveArticle, de-duplicated by URL (the scheduler must not enqueue the
- * same article twice). Non-live sections (scheduled, disabled, expired) are
- * skipped, since the admin query, unlike the public one, does not
- * date-filter. scheduledSurfaceGuid is the bare surface string, e.g.
- * 'NEW_TAB_EN_US'.
+ * Fetch the live ML sections of a New Tab surface, such as
+ * 'NEW_TAB_EN_US', with their items as LiveArticle. Reads the public API,
+ * so these are the sections New Tab serves.
  */
-export async function getScheduledSectionItems(
+export async function getLiveMlSections(
   scheduledSurfaceGuid: string,
-): Promise<LiveArticle[]> {
-  const data = await graphqlRequest<{
-    getSectionsWithSectionItems?: ApiSection[];
-  }>(
-    SECTION_ITEMS_QUERY,
-    { scheduledSurfaceGuid },
-    'getSectionsWithSectionItems',
+): Promise<LiveSection[]> {
+  const data = await graphqlRequest<{ getSections?: ApiSection[] }>(
+    'public',
+    SECTIONS_QUERY,
+    { filters: { scheduledSurfaceGuid } },
+    'getSections',
   );
 
-  const seen = new Set<string>();
-  const liveArticles: LiveArticle[] = [];
-  for (const section of data.getSectionsWithSectionItems ?? []) {
-    if (section.status !== 'LIVE') {
-      continue;
-    }
-    for (const { approvedItem } of section.sectionItems ?? []) {
-      if (!approvedItem || seen.has(approvedItem.url)) {
-        continue;
-      }
-      seen.add(approvedItem.url);
-      liveArticles.push(toLiveArticle(approvedItem));
-    }
-  }
-  return liveArticles;
+  return (data.getSections ?? [])
+    .filter((section) => section.createSource === 'ML')
+    .map((section) => ({
+      externalId: section.externalId,
+      articles: section.sectionItems.map(({ corpusItem }) =>
+        toLiveArticle(corpusItem),
+      ),
+    }));
 }
 
-/** Map a Corpus ApprovedCorpusItem to the agent's LiveArticle shape. */
-function toLiveArticle(item: ApiApprovedCorpusItem): LiveArticle {
+/** Map a public CorpusItem to the scheduler's LiveArticle shape. */
+function toLiveArticle(item: ApiCorpusItem): LiveArticle {
   return {
     url: item.url,
     corpus_item: {
-      external_id: item.externalId,
+      external_id: item.id,
       title: item.title,
       excerpt: item.excerpt,
       // Tolerate a missing authors array: this mapping runs before
       // validateLiveArticle can drop a malformed item, and an unguarded
       // throw here would crash-loop the agent at startup.
       authors: (item.authors ?? []).map((a) => ({ name: a.name })),
-      status: item.status as CorpusItem['status'],
+      // The public API omits status. We no longer distinguish corpus from
+      // recommendation items, so the update writes CORPUS.
+      status: 'CORPUS',
       language: item.language as CorpusItem['language'],
       publisher: item.publisher,
       image_url: item.imageUrl,

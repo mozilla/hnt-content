@@ -1,16 +1,66 @@
 import { randomUUID } from 'node:crypto';
 import {
   crawlConfig,
-  getScheduledSectionItems,
+  getLiveMlSections,
   type CrawlArticleMessage,
   type LiveArticle,
 } from 'crawl-common';
 import { publishMessage } from 'pubsub';
 import config from './config.js';
+import { pages } from './pages.js';
 import { randomBatch } from './random-batch.js';
 
+// A market launches with its publisher pages, so the surfaces we crawl
+// pages for are the ones with live articles to refresh.
+const SURFACES = [
+  ...new Set(pages.flatMap((page) => page.contexts.map((c) => c.surface_id))),
+];
+
+// ML feeds whose live articles take the publisher's revised headline and
+// excerpt: one list editorial chose for en-US, and one for every other
+// surface. Editorial finds publisher revisions worse in the other feeds,
+// and in custom sections, so those keep the curated text.
+const EN_US_FEEDS = new Set([
+  'arts',
+  'business',
+  'education-science',
+  'government',
+  'headlines',
+  'health',
+  'mlb',
+  'movies',
+  'music',
+  'nba',
+  'nfl',
+  'nhl',
+  'soccer',
+  'sports',
+  'tech',
+  'tv',
+]);
+const OTHER_SURFACE_FEEDS = new Set([
+  'arts',
+  'government',
+  'headlines',
+  'sports',
+]);
+
 /**
- * Enqueue a batch of the live articles scheduled on New Tab for
+ * Return whether an ML section auto-updates the headline, and with it
+ * the excerpt, of its live articles. A section id is its feed id plus
+ * suffixes for the locale and experiment arm, such as
+ * 'sports__exp5050__lDE_DE', so the feed id is the part before '__'.
+ */
+export function autoUpdatesHeadlines(
+  surface: string,
+  sectionId: string,
+): boolean {
+  const feeds = surface === 'NEW_TAB_EN_US' ? EN_US_FEEDS : OTHER_SURFACE_FEEDS;
+  return feeds.has(sectionId.split('__')[0]);
+}
+
+/**
+ * Enqueue a batch of the live articles whose headlines auto-update for
  * re-extraction, and return how many jobs went out.
  */
 export async function enqueueLiveArticles(): Promise<number> {
@@ -19,10 +69,20 @@ export async function enqueueLiveArticles(): Promise<number> {
     return 0;
   }
 
-  // We refresh only the en-US surface, as the legacy pipeline did. We
-  // do not know whether that is still what editorial wants; HNT-2426
-  // tracks the question.
-  const liveArticles = await getScheduledSectionItems('NEW_TAB_EN_US');
+  const results = await Promise.allSettled(
+    SURFACES.map(async (surface) =>
+      (await getLiveMlSections(surface))
+        .filter((section) => autoUpdatesHeadlines(surface, section.externalId))
+        .flatMap((section) => section.articles),
+    ),
+  );
+
+  // A corpus item is shared by every section and surface it is scheduled
+  // on, so one job covers it.
+  const fetched = results.flatMap((r) =>
+    r.status === 'fulfilled' ? r.value : [],
+  );
+  const liveArticles = [...new Map(fetched.map((a) => [a.url, a])).values()];
 
   // if there is a limit set on live articles to process per tick, honor it.
   // a null value means no limit - process all of them.
@@ -32,6 +92,13 @@ export async function enqueueLiveArticles(): Promise<number> {
       : liveArticles;
 
   await Promise.all(batch.map(publishCrawlJob));
+
+  // Throw only after publishing, so one failing surface does not stop the
+  // refresh on the others, and Sentry still records the failure.
+  const failure = results.find((r) => r.status === 'rejected');
+  if (failure) {
+    throw failure.reason;
+  }
 
   return batch.length;
 }

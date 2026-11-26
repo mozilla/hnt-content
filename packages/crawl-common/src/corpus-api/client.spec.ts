@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   initCorpusApiClient,
   updateApprovedCorpusItem,
-  getScheduledSectionItems,
+  getLiveMlSections,
   CorpusApiError,
 } from './client.js';
 import {
@@ -11,7 +11,7 @@ import {
   UPDATE_APPROVED_CORPUS_ITEM_INPUT,
   UPDATE_APPROVED_CORPUS_ITEM_SUCCESS_BODY,
   SCHEDULED_SURFACE_GUID,
-  SECTION_ITEMS_SUCCESS_BODY,
+  SECTIONS_SUCCESS_BODY,
   mockResponse,
 } from './test-helpers.js';
 
@@ -103,35 +103,39 @@ describe('corpus-api client', () => {
     );
   });
 
-  describe('getScheduledSectionItems', () => {
-    it('sends the sections query with the surface variable and JWT auth', async () => {
-      fetchMock.mockResolvedValueOnce(mockResponse(SECTION_ITEMS_SUCCESS_BODY));
+  describe('getLiveMlSections', () => {
+    it('sends the sections query to the public API without a JWT', async () => {
+      fetchMock.mockResolvedValueOnce(mockResponse(SECTIONS_SUCCESS_BODY));
 
-      await getScheduledSectionItems(SCHEDULED_SURFACE_GUID);
+      await getLiveMlSections(SCHEDULED_SURFACE_GUID);
 
       const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-      expect(url).toBe(CLIENT_OPTS.endpoint);
+      expect(url).toBe(CLIENT_OPTS.publicEndpoint);
       const body = JSON.parse(init.body as string);
-      expect(body.query).toContain('getSectionsWithSectionItems');
-      expect(body.variables.scheduledSurfaceGuid).toBe(SCHEDULED_SURFACE_GUID);
+      expect(body.query).toContain('getSections(');
+      expect(body.variables.filters.scheduledSurfaceGuid).toBe(
+        SCHEDULED_SURFACE_GUID,
+      );
       const headers = init.headers as Record<string, string>;
-      expect(headers.authorization).toMatch(/^Bearer eyJ/);
+      expect(headers.authorization).toBeUndefined();
     });
 
-    it('maps items to LiveArticle, de-duplicates by URL, and skips non-live sections', async () => {
-      fetchMock.mockResolvedValueOnce(mockResponse(SECTION_ITEMS_SUCCESS_BODY));
+    it('returns the ML sections with their items as LiveArticle', async () => {
+      fetchMock.mockResolvedValueOnce(mockResponse(SECTIONS_SUCCESS_BODY));
 
-      const result = await getScheduledSectionItems(SCHEDULED_SURFACE_GUID);
+      const result = await getLiveMlSections(SCHEDULED_SURFACE_GUID);
 
-      // live-1 appears in two LIVE sections (deduped); the DISABLED and
-      // SCHEDULED sections are skipped; so three unique live articles
-      // remain.
-      expect(result.map((a) => a.url)).toEqual([
-        'https://example.com/live-1',
-        'https://example.com/live-2',
-        'https://example.com/live-3',
+      // The custom section is skipped.
+      expect(
+        result.map((s) => [s.externalId, s.articles.map((a) => a.url)]),
+      ).toEqual([
+        ['tech', ['https://example.com/live-1', 'https://example.com/live-2']],
+        [
+          'sports',
+          ['https://example.com/live-1', 'https://example.com/live-3'],
+        ],
       ]);
-      expect(result[0].corpus_item).toMatchObject({
+      expect(result[0].articles[0].corpus_item).toMatchObject({
         external_id: 'ext-1',
         title: 'Live One',
         excerpt: 'Excerpt one.',
@@ -147,29 +151,27 @@ describe('corpus-api client', () => {
 
     it('returns an empty list when no sections are scheduled', async () => {
       fetchMock.mockResolvedValueOnce(
-        mockResponse({ data: { getSectionsWithSectionItems: [] } }),
+        mockResponse({ data: { getSections: [] } }),
       );
 
-      expect(await getScheduledSectionItems(SCHEDULED_SURFACE_GUID)).toEqual(
-        [],
-      );
+      expect(await getLiveMlSections(SCHEDULED_SURFACE_GUID)).toEqual([]);
     });
 
     it('tolerates a section item with a missing authors array', async () => {
       fetchMock.mockResolvedValueOnce(
         mockResponse({
           data: {
-            getSectionsWithSectionItems: [
+            getSections: [
               {
-                status: 'LIVE',
+                externalId: 'tech',
+                createSource: 'ML',
                 sectionItems: [
                   {
-                    approvedItem: {
-                      externalId: 'ext-na',
+                    corpusItem: {
+                      id: 'ext-na',
                       url: 'https://example.com/no-authors',
                       title: 'No Authors',
                       excerpt: 'Missing authors array.',
-                      status: 'CORPUS',
                       language: 'EN',
                       publisher: 'Example',
                       imageUrl: 'https://s3.amazonaws.com/na.jpg',
@@ -184,10 +186,9 @@ describe('corpus-api client', () => {
         }),
       );
 
-      const result = await getScheduledSectionItems(SCHEDULED_SURFACE_GUID);
+      const result = await getLiveMlSections(SCHEDULED_SURFACE_GUID);
 
-      expect(result).toHaveLength(1);
-      expect(result[0].corpus_item.authors).toEqual([]);
+      expect(result[0].articles[0].corpus_item.authors).toEqual([]);
     });
 
     it('throws CorpusApiError on a GraphQL error without retrying', async () => {
@@ -195,9 +196,9 @@ describe('corpus-api client', () => {
         mockResponse({ errors: [{ message: 'forbidden' }] }),
       );
 
-      await expect(
-        getScheduledSectionItems(SCHEDULED_SURFACE_GUID),
-      ).rejects.toThrow(CorpusApiError);
+      await expect(getLiveMlSections(SCHEDULED_SURFACE_GUID)).rejects.toThrow(
+        CorpusApiError,
+      );
       expect(fetchMock).toHaveBeenCalledOnce();
     });
   });
@@ -408,15 +409,15 @@ describe('corpus-api client', () => {
       expect(fetchMock).toHaveBeenCalledTimes(5);
     });
 
-    it('applies the same retry policy to getScheduledSectionItems', async () => {
+    it('applies the same retry policy to getLiveMlSections', async () => {
       fetchMock
         .mockResolvedValueOnce(mockResponse({ error: 'oops' }, 500))
-        .mockResolvedValueOnce(mockResponse(SECTION_ITEMS_SUCCESS_BODY));
+        .mockResolvedValueOnce(mockResponse(SECTIONS_SUCCESS_BODY));
 
-      const promise = getScheduledSectionItems(SCHEDULED_SURFACE_GUID);
+      const promise = getLiveMlSections(SCHEDULED_SURFACE_GUID);
       await vi.runAllTimersAsync();
 
-      expect(await promise).toHaveLength(3);
+      expect(await promise).toHaveLength(2);
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
   });

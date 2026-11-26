@@ -60,6 +60,11 @@ export default {
       (environment === 'prod'
         ? 'https://admin-api.getpocket.com'
         : 'https://admin-api.getpocket.dev'),
+    // Reads go to the public API, which serves New Tab the same sections.
+    publicEndpoint:
+      environment === 'prod'
+        ? 'https://client-api.getpocket.com'
+        : 'https://client-api.getpocket.dev',
     // The issuer and audience match content-monorepo and are fixed.
     issuer: 'https://getpocket.com',
     audience: 'https://admin-api.getpocket.com/',

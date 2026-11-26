@@ -1,4 +1,5 @@
 import type { JWK, JWKParameters } from 'jose';
+import type { CorpusItem, LiveArticle } from '../types/messages.js';
 
 /** Options for configuring the Corpus Admin API client. */
 export interface CorpusApiClientOptions {
@@ -7,6 +8,11 @@ export interface CorpusApiClientOptions {
    * 'https://admin-api.getpocket.com/').
    */
   endpoint: string;
+  /**
+   * Public API GraphQL endpoint for reads, which need no JWT (e.g.
+   * 'https://client-api.getpocket.com').
+   */
+  publicEndpoint: string;
   /**
    * JWK JSON string containing the RSA private key. Optional here
    * because it arrives from the environment; initialization fails
@@ -33,7 +39,7 @@ export interface UpdateApprovedCorpusItemInput {
   excerpt: string;
   authors: Array<{ name: string; sortOrder: number }>;
   status: 'CORPUS' | 'RECOMMENDATION';
-  language: 'EN' | 'DE' | 'ES' | 'FR' | 'IT';
+  language: CorpusItem['language'];
   publisher: string;
   imageUrl: string;
   topic: string;
@@ -50,17 +56,17 @@ export interface UpdateApprovedCorpusItemResponse {
 }
 
 /**
- * ApprovedCorpusItem fields selected by the section-items read query.
- * These mirror the Corpus Admin API and map to our CorpusItem with the
- * camelCase to snake_case renames done in the client.
+ * CorpusItem fields selected by the public sections query. They map to
+ * our CorpusItem with the camelCase to snake_case renames done in the
+ * client.
  */
-export interface ApiApprovedCorpusItem {
-  externalId: string;
+export interface ApiCorpusItem {
+  // The approved item's externalId.
+  id: string;
   url: string;
   title: string;
   excerpt: string;
   authors: Array<{ name: string }>;
-  status: string;
   language: string;
   publisher: string;
   imageUrl: string;
@@ -68,13 +74,21 @@ export interface ApiApprovedCorpusItem {
   isTimeSensitive: boolean;
 }
 
-/** A section returned by getSectionsWithSectionItems. */
+/**
+ * A section returned by the public getSections query, which only returns
+ * active, enabled sections that are live today.
+ */
 export interface ApiSection {
-  // Computed liveness: SCHEDULED, DISABLED, LIVE, or EXPIRED. The admin
-  // query returns non-live sections too (unlike the public query, which
-  // date-filters), so only LIVE sections are kept.
-  status: string;
-  sectionItems: Array<{ approvedItem: ApiApprovedCorpusItem }>;
+  externalId: string;
+  createSource: 'ML' | 'MANUAL';
+  sectionItems: Array<{ corpusItem: ApiCorpusItem }>;
+}
+
+/** A live section and the articles scheduled in it. */
+export interface LiveSection {
+  // Feed id plus locale and experiment suffixes.
+  externalId: string;
+  articles: LiveArticle[];
 }
 
 /**

@@ -29,6 +29,7 @@ describe('extract-article integration', () => {
     initZyteClient({ apiKey: 'test-zyte-key', maxRetries: 0 });
     await initCorpusApiClient({
       endpoint: CORPUS_API_URL,
+      publicEndpoint: 'https://client-api.test/',
       jwkJson: TEST_JWK,
       issuer: 'https://getpocket.com',
       audience: CORPUS_API_URL,

@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { crawlConfig } from 'crawl-common';
-import type { CrawlArticleMessage, LiveArticle } from 'crawl-common';
+import type {
+  CrawlArticleMessage,
+  LiveArticle,
+  LiveSection,
+} from 'crawl-common';
 
 // Declared out here, and typed, so the assertions below can read the
 // fields of a published job.
 const mocks = vi.hoisted(() => ({
-  getScheduledSectionItems: vi.fn<() => Promise<LiveArticle[]>>(),
+  getLiveMlSections: vi.fn<(surface: string) => Promise<LiveSection[]>>(),
   publishMessage:
     vi.fn<(topic: string, message: CrawlArticleMessage) => Promise<string>>(),
 }));
@@ -15,13 +19,13 @@ const mocks = vi.hoisted(() => ({
 // would be delivered and extracted for real.
 vi.mock('crawl-common', async (importOriginal) => ({
   ...(await importOriginal<typeof import('crawl-common')>()),
-  getScheduledSectionItems: mocks.getScheduledSectionItems,
+  getLiveMlSections: mocks.getLiveMlSections,
 }));
 
 vi.mock('pubsub', () => ({ publishMessage: mocks.publishMessage }));
 
 import config from './config.js';
-import { enqueueLiveArticles } from './live-articles.js';
+import { autoUpdatesHeadlines, enqueueLiveArticles } from './live-articles.js';
 
 const CORPUS_ITEM = {
   external_id: 'ext-1',
@@ -49,6 +53,11 @@ function liveArticles(count: number): LiveArticle[] {
   }));
 }
 
+/** Put articles in a section that auto-updates headlines everywhere. */
+function inSports(articles: LiveArticle[]): LiveSection[] {
+  return [{ externalId: 'sports', articles }];
+}
+
 /** Return the URL of every job published so far, in publish order. */
 function publishedUrls(): string[] {
   return mocks.publishMessage.mock.calls.map(([, message]) => message.url);
@@ -68,12 +77,17 @@ afterEach(() => {
 
 describe('enqueueLiveArticles', () => {
   it('publishes one crawl-article job per live article', async () => {
-    mocks.getScheduledSectionItems.mockResolvedValue([LIVE_ARTICLE]);
+    mocks.getLiveMlSections.mockResolvedValue(inSports([LIVE_ARTICLE]));
 
     expect(await enqueueLiveArticles()).toBe(1);
-    expect(mocks.getScheduledSectionItems).toHaveBeenCalledWith(
-      'NEW_TAB_EN_US',
+    // Each surface is read once.
+    const surfaces = mocks.getLiveMlSections.mock.calls.map(
+      ([surface]) => surface,
     );
+    expect(surfaces).toEqual(
+      expect.arrayContaining(['NEW_TAB_EN_US', 'NEW_TAB_FR_FR']),
+    );
+    expect(new Set(surfaces).size).toBe(surfaces.length);
     expect(mocks.publishMessage).toHaveBeenCalledOnce();
     expect(mocks.publishMessage).toHaveBeenCalledWith(
       crawlConfig.crawlArticlePubSub.topic,
@@ -92,8 +106,8 @@ describe('enqueueLiveArticles', () => {
   it('publishes up to the cap and never the same article twice', async () => {
     config.maxLiveArticlesPerTick = 5;
 
-    mocks.getScheduledSectionItems.mockResolvedValue(
-      liveArticles(config.maxLiveArticlesPerTick + 10),
+    mocks.getLiveMlSections.mockResolvedValue(
+      inSports(liveArticles(config.maxLiveArticlesPerTick + 10)),
     );
 
     expect(await enqueueLiveArticles()).toBe(config.maxLiveArticlesPerTick);
@@ -103,14 +117,14 @@ describe('enqueueLiveArticles', () => {
   it('publishes all articles when the limit is null', async () => {
     config.maxLiveArticlesPerTick = null;
 
-    mocks.getScheduledSectionItems.mockResolvedValue(liveArticles(10));
+    mocks.getLiveMlSections.mockResolvedValue(inSports(liveArticles(10)));
 
     expect(await enqueueLiveArticles()).toBe(10);
     expect(new Set(publishedUrls()).size).toBe(10);
   });
 
   it('reaches articles beyond the first few over successive runs', async () => {
-    mocks.getScheduledSectionItems.mockResolvedValue(liveArticles(10));
+    mocks.getLiveMlSections.mockResolvedValue(inSports(liveArticles(10)));
 
     for (let i = 0; i < 20; i++) {
       await enqueueLiveArticles();
@@ -128,30 +142,108 @@ describe('enqueueLiveArticles', () => {
     config.maxLiveArticlesPerTick = 0;
 
     expect(await enqueueLiveArticles()).toBe(0);
-    expect(mocks.getScheduledSectionItems).not.toHaveBeenCalled();
+    expect(mocks.getLiveMlSections).not.toHaveBeenCalled();
     expect(mocks.publishMessage).not.toHaveBeenCalled();
   });
 
   it('publishes nothing for an empty result from the corpus', async () => {
-    mocks.getScheduledSectionItems.mockResolvedValue([]);
+    mocks.getLiveMlSections.mockResolvedValue([]);
 
     expect(await enqueueLiveArticles()).toBe(0);
     expect(mocks.publishMessage).not.toHaveBeenCalled();
   });
 
-  it('lets a Corpus API failure through and keeps ticking after it', async () => {
-    mocks.getScheduledSectionItems.mockRejectedValueOnce(
-      new Error('Corpus API error: 503'),
-    );
+  it('refreshes the other surfaces when one fails, then reports it', async () => {
+    mocks.getLiveMlSections
+      .mockResolvedValue(inSports([LIVE_ARTICLE]))
+      .mockRejectedValueOnce(new Error('Corpus API error: 503'));
 
     // The error reaches the caller so that Sentry records it; main.ts
     // logs it and waits for the next tick rather than exiting.
     await expect(enqueueLiveArticles()).rejects.toThrow(
       'Corpus API error: 503',
     );
-    expect(mocks.publishMessage).not.toHaveBeenCalled();
+    expect(publishedUrls()).toEqual([LIVE_ARTICLE.url]);
+  });
 
-    mocks.getScheduledSectionItems.mockResolvedValue([LIVE_ARTICLE]);
-    expect(await enqueueLiveArticles()).toBe(1);
+  it('publishes an article once if any of its sections updates headlines', async () => {
+    const shared = liveArticles(3);
+    const sections: Record<string, LiveSection[]> = {
+      NEW_TAB_EN_US: [
+        { externalId: 'food', articles: [shared[0]] },
+        { externalId: 'sports', articles: [shared[1]] },
+      ],
+      NEW_TAB_FR_FR: [
+        {
+          externalId: 'headlines__lFR_FR',
+          articles: [shared[0], shared[1]],
+        },
+        {
+          externalId: 'food__lFR_FR',
+          articles: [shared[2]],
+        },
+      ],
+    };
+    mocks.getLiveMlSections.mockImplementation(
+      async (surface) => sections[surface] ?? [],
+    );
+    config.maxLiveArticlesPerTick = null;
+
+    expect(await enqueueLiveArticles()).toBe(2);
+    expect(publishedUrls().sort()).toEqual([shared[0].url, shared[1].url]);
+  });
+});
+
+describe('autoUpdatesHeadlines', () => {
+  // Listed here rather than imported, so a typo in the source fails.
+  const EN_US_ON = [
+    'arts',
+    'business',
+    'education-science',
+    'government',
+    'headlines',
+    'health',
+    'mlb',
+    'movies',
+    'music',
+    'nba',
+    'nfl',
+    'nhl',
+    'soccer',
+    'sports',
+    'sports__exp5050',
+    'tech',
+    'tv',
+  ];
+  const EN_US_OFF = [
+    'education',
+    'finance',
+    'food',
+    'hobbies',
+    'home',
+    'society-parenting',
+    'travel',
+  ];
+  const OTHER_SURFACE_ON = ['arts', 'government', 'headlines', 'sports'];
+  const OTHER_SURFACE_OFF = [
+    'business',
+    'education',
+    'education-science',
+    'finance',
+    'food',
+  ];
+
+  it.each([
+    ...EN_US_ON.map((id) => ['NEW_TAB_EN_US', id, true] as const),
+    ...EN_US_OFF.map((id) => ['NEW_TAB_EN_US', id, false] as const),
+    ...OTHER_SURFACE_ON.map(
+      (id) => ['NEW_TAB_FR_FR', `${id}__lFR_FR`, true] as const,
+    ),
+    ...OTHER_SURFACE_OFF.map(
+      (id) => ['NEW_TAB_FR_FR', `${id}__lFR_FR`, false] as const,
+    ),
+    ['NEW_TAB_DE_DE', 'sports__exp5050__lDE_DE', true] as const,
+  ])('on %s, section %s returns %s', (surface, externalId, expected) => {
+    expect(autoUpdatesHeadlines(surface, externalId)).toBe(expected);
   });
 });

@@ -11,11 +11,12 @@ export {
 export {
   initCorpusApiClient,
   updateApprovedCorpusItem,
-  getScheduledSectionItems,
+  getLiveMlSections,
   CorpusApiError,
 } from './corpus-api/index.js';
 export type {
   CorpusApiClientOptions,
+  LiveSection,
   UpdateApprovedCorpusItemInput,
   UpdateApprovedCorpusItemResponse,
 } from './corpus-api/index.js';
