@@ -47,10 +47,15 @@ export async function enqueueLiveArticles(): Promise<number> {
   await Promise.all(batch.map(publishCrawlJob));
 
   // Throw only after publishing, so one failing surface does not stop the
-  // refresh on the others, and Sentry still records the failure.
-  const failure = results.find((r) => r.status === 'rejected');
-  if (failure) {
-    throw failure.reason;
+  // refresh on the others, and Sentry still records every failure.
+  const failures = results.flatMap((r) =>
+    r.status === 'rejected' ? [r.reason] : [],
+  );
+  if (failures.length === 1) {
+    throw failures[0];
+  }
+  if (failures.length > 1) {
+    throw new AggregateError(failures, 'Corpus API requests failed');
   }
 
   return batch.length;

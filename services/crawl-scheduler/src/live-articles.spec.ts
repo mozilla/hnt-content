@@ -22,6 +22,7 @@ vi.mock('pubsub', () => ({ publishMessage: mocks.publishMessage }));
 
 import config from './config.js';
 import { enqueueLiveArticles } from './live-articles.js';
+import { pages } from './pages.js';
 
 const CORPUS_ITEM = {
   external_id: 'ext-1',
@@ -67,16 +68,16 @@ afterEach(() => {
 });
 
 describe('enqueueLiveArticles', () => {
-  it('publishes one crawl-article job per live article', async () => {
+  it('publishes one job for an article scheduled on every surface', async () => {
     mocks.getScheduledSectionItems.mockResolvedValue([LIVE_ARTICLE]);
 
     expect(await enqueueLiveArticles()).toBe(1);
-    expect(mocks.getScheduledSectionItems).toHaveBeenCalledWith(
-      'NEW_TAB_EN_US',
+    const surfaces = new Set(
+      pages.flatMap((page) => page.contexts.map((c) => c.surface_id)),
     );
-    expect(mocks.getScheduledSectionItems).toHaveBeenCalledWith(
-      'NEW_TAB_FR_FR',
-    );
+    expect(mocks.getScheduledSectionItems.mock.calls.map(([s]) => s)).toEqual([
+      ...surfaces,
+    ]);
     expect(mocks.publishMessage).toHaveBeenCalledOnce();
     expect(mocks.publishMessage).toHaveBeenCalledWith(
       crawlConfig.crawlArticlePubSub.topic,
@@ -152,6 +153,16 @@ describe('enqueueLiveArticles', () => {
     await expect(enqueueLiveArticles()).rejects.toThrow(
       'Corpus API error: 503',
     );
+    expect(publishedUrls()).toEqual([LIVE_ARTICLE.url]);
+  });
+
+  it('reports every surface that fails', async () => {
+    mocks.getScheduledSectionItems
+      .mockResolvedValue([LIVE_ARTICLE])
+      .mockRejectedValueOnce(new Error('Corpus API error: 503'))
+      .mockRejectedValueOnce(new Error('Corpus API error: 502'));
+
+    await expect(enqueueLiveArticles()).rejects.toThrow(AggregateError);
     expect(publishedUrls()).toEqual([LIVE_ARTICLE.url]);
   });
 });
