@@ -22,7 +22,7 @@ On each "tick", chooses a subset of publisher landing pages (hardcoded in a JSON
 
 #### Live Articles Loop
 
-Retrieves the articles in live sections that [auto-update headlines](services/crawl-scheduler/src/live-articles.ts#L19) from the public Corpus API, on every surface in `publishers.json`. Sends each article to the `${environment}-crawl-article` PubSub topic to be processed by the Crawl Worker. Purpose is to update `title` and `excerpt` on existing Corpus items.
+Retrieves the articles in live sections that editors set to auto-update in the Curation Admin Tools, on every surface in `publishers.json`, from the Corpus. Sends each article to the `${environment}-crawl-article` PubSub topic to be processed by the Crawl Worker. Purpose is to update `title` and `excerpt` on existing Corpus items.
 
 ### Crawl Worker
 

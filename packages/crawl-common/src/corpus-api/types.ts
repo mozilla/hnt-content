@@ -1,5 +1,5 @@
 import type { JWK, JWKParameters } from 'jose';
-import type { CorpusItem, LiveArticle } from '../types/messages.js';
+import type { CorpusItem } from '../types/messages.js';
 
 /** Options for configuring the Corpus Admin API client. */
 export interface CorpusApiClientOptions {
@@ -8,11 +8,6 @@ export interface CorpusApiClientOptions {
    * 'https://admin-api.getpocket.com/').
    */
   endpoint: string;
-  /**
-   * Public API GraphQL endpoint for reads, which need no JWT (e.g.
-   * 'https://client-api.getpocket.com').
-   */
-  publicEndpoint: string;
   /**
    * JWK JSON string containing the RSA private key. Optional here
    * because it arrives from the environment; initialization fails
@@ -56,17 +51,17 @@ export interface UpdateApprovedCorpusItemResponse {
 }
 
 /**
- * CorpusItem fields selected by the public sections query. They map to
- * our CorpusItem with the camelCase to snake_case renames done in the
- * client.
+ * ApprovedCorpusItem fields selected by the section-items read query.
+ * These mirror the Corpus Admin API and map to our CorpusItem with the
+ * camelCase to snake_case renames done in the client.
  */
-export interface ApiCorpusItem {
-  // The approved item's externalId.
-  id: string;
+export interface ApiApprovedCorpusItem {
+  externalId: string;
   url: string;
   title: string;
   excerpt: string;
   authors: Array<{ name: string }>;
+  status: string;
   language: string;
   publisher: string;
   imageUrl: string;
@@ -74,21 +69,14 @@ export interface ApiCorpusItem {
   isTimeSensitive: boolean;
 }
 
-/**
- * A section returned by the public getSections query, which only returns
- * active, enabled sections that are live today.
- */
+/** A section returned by getSectionsWithSectionItems. */
 export interface ApiSection {
-  externalId: string;
-  createSource: 'ML' | 'MANUAL';
-  sectionItems: Array<{ corpusItem: ApiCorpusItem }>;
-}
-
-/** A live section and the articles scheduled in it. */
-export interface LiveSection {
-  // Feed id plus locale and experiment suffixes.
-  externalId: string;
-  articles: LiveArticle[];
+  // Computed liveness: SCHEDULED, DISABLED, LIVE, or EXPIRED. The admin
+  // query returns non-live sections too (unlike the public query, which
+  // date-filters), so only LIVE sections are kept.
+  status: string;
+  autoUpdateTitleAndExcerpt: boolean;
+  sectionItems: Array<{ approvedItem: ApiApprovedCorpusItem }>;
 }
 
 /**

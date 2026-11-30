@@ -23,7 +23,6 @@ export const CLIENT_OPTS = {
   jwkJson: TEST_JWK,
   issuer: 'https://getpocket.com',
   audience: 'https://admin-api.test/',
-  publicEndpoint: 'https://client-api.test/',
 };
 
 export const UPDATE_APPROVED_CORPUS_ITEM_INPUT: UpdateApprovedCorpusItemInput =
@@ -61,11 +60,12 @@ export function mockResponse(body: unknown, status = 200): Response {
 export const SCHEDULED_SURFACE_GUID = 'NEW_TAB_EN_US';
 
 const LIVE_1 = {
-  id: 'ext-1',
+  externalId: 'ext-1',
   url: 'https://example.com/live-1',
   title: 'Live One',
   excerpt: 'Excerpt one.',
   authors: [{ name: 'Jane Doe' }],
+  status: 'CORPUS',
   language: 'EN',
   publisher: 'Example News',
   imageUrl: 'https://s3.amazonaws.com/live-1.jpg',
@@ -74,24 +74,27 @@ const LIVE_1 = {
 };
 
 /**
- * getSections response with two ML sections that share LIVE_1, plus a
- * custom section whose items must be skipped.
+ * getSectionsWithSectionItems response with two LIVE sections (the
+ * second repeats LIVE_1 to exercise URL de-duplication) plus a DISABLED,
+ * a SCHEDULED (not-yet-live) and a LIVE section without
+ * autoUpdateTitleAndExcerpt, whose items must be skipped.
  */
-export const SECTIONS_SUCCESS_BODY = {
+export const SECTION_ITEMS_SUCCESS_BODY = {
   data: {
-    getSections: [
+    getSectionsWithSectionItems: [
       {
-        externalId: 'tech',
-        createSource: 'ML',
+        status: 'LIVE',
+        autoUpdateTitleAndExcerpt: true,
         sectionItems: [
-          { corpusItem: LIVE_1 },
+          { approvedItem: LIVE_1 },
           {
-            corpusItem: {
-              id: 'ext-2',
+            approvedItem: {
+              externalId: 'ext-2',
               url: 'https://example.com/live-2',
               title: 'Live Two',
               excerpt: 'Excerpt two.',
               authors: [{ name: 'John Roe' }, { name: 'Amy Lee' }],
+              status: 'CORPUS',
               language: 'DE',
               publisher: 'Example DE',
               imageUrl: 'https://s3.amazonaws.com/live-2.jpg',
@@ -102,17 +105,18 @@ export const SECTIONS_SUCCESS_BODY = {
         ],
       },
       {
-        externalId: 'sports',
-        createSource: 'ML',
+        status: 'LIVE',
+        autoUpdateTitleAndExcerpt: true,
         sectionItems: [
-          { corpusItem: LIVE_1 },
+          { approvedItem: LIVE_1 },
           {
-            corpusItem: {
-              id: 'ext-3',
+            approvedItem: {
+              externalId: 'ext-3',
               url: 'https://example.com/live-3',
               title: 'Live Three',
               excerpt: 'Excerpt three.',
               authors: [],
+              status: 'RECOMMENDATION',
               language: 'FR',
               publisher: 'Example FR',
               imageUrl: 'https://s3.amazonaws.com/live-3.jpg',
@@ -123,19 +127,62 @@ export const SECTIONS_SUCCESS_BODY = {
         ],
       },
       {
-        externalId: 'long-reads',
-        createSource: 'MANUAL',
+        status: 'DISABLED',
+        autoUpdateTitleAndExcerpt: true,
         sectionItems: [
           {
-            corpusItem: {
-              id: 'ext-4',
-              url: 'https://example.com/custom',
-              title: 'Custom',
+            approvedItem: {
+              externalId: 'ext-4',
+              url: 'https://example.com/disabled',
+              title: 'Disabled',
               excerpt: 'Skip me.',
-              authors: [{ name: 'Editor' }],
+              authors: [{ name: 'Nobody' }],
+              status: 'CORPUS',
               language: 'EN',
               publisher: 'Example',
               imageUrl: 'https://s3.amazonaws.com/x.jpg',
+              topic: 'NEWS',
+              isTimeSensitive: false,
+            },
+          },
+        ],
+      },
+      {
+        status: 'LIVE',
+        autoUpdateTitleAndExcerpt: false,
+        sectionItems: [
+          {
+            approvedItem: {
+              externalId: 'ext-6',
+              url: 'https://example.com/no-auto-update',
+              title: 'No Auto Update',
+              excerpt: 'Skip me too.',
+              authors: [],
+              status: 'CORPUS',
+              language: 'EN',
+              publisher: 'Example',
+              imageUrl: 'https://s3.amazonaws.com/n.jpg',
+              topic: 'NEWS',
+              isTimeSensitive: false,
+            },
+          },
+        ],
+      },
+      {
+        status: 'SCHEDULED',
+        autoUpdateTitleAndExcerpt: true,
+        sectionItems: [
+          {
+            approvedItem: {
+              externalId: 'ext-5',
+              url: 'https://example.com/scheduled',
+              title: 'Scheduled',
+              excerpt: 'Not live yet.',
+              authors: [{ name: 'Future' }],
+              status: 'CORPUS',
+              language: 'EN',
+              publisher: 'Example',
+              imageUrl: 'https://s3.amazonaws.com/s.jpg',
               topic: 'NEWS',
               isTimeSensitive: false,
             },

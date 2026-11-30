@@ -26,8 +26,6 @@ describe('crawl-common config', () => {
     const prod = await loadConfig('prod');
     const stage = await loadConfig('stage');
     expect(prod.corpusApi.endpoint).toContain('getpocket.com');
-    expect(prod.corpusApi.publicEndpoint).toContain('getpocket.com');
     expect(stage.corpusApi.endpoint).toContain('getpocket.dev');
-    expect(stage.corpusApi.publicEndpoint).toContain('getpocket.dev');
   });
 });

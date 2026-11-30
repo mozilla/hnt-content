@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   crawlConfig,
-  getLiveMlSections,
+  getScheduledSectionItems,
   type CrawlArticleMessage,
   type LiveArticle,
 } from 'crawl-common';
@@ -16,52 +16,9 @@ const SURFACES = [
   ...new Set(pages.flatMap((page) => page.contexts.map((c) => c.surface_id))),
 ];
 
-// ML feeds whose live articles take the publisher's revised headline and
-// excerpt: one list editorial chose for en-US, and one for every other
-// surface. Editorial finds publisher revisions worse in the other feeds,
-// and in custom sections, so those keep the curated text.
-const EN_US_FEEDS = new Set([
-  'arts',
-  'business',
-  'education-science',
-  'government',
-  'headlines',
-  'health',
-  'mlb',
-  'movies',
-  'music',
-  'nba',
-  'nfl',
-  'nhl',
-  'soccer',
-  'sports',
-  'tech',
-  'tv',
-]);
-const OTHER_SURFACE_FEEDS = new Set([
-  'arts',
-  'government',
-  'headlines',
-  'sports',
-]);
-
 /**
- * Return whether an ML section auto-updates the headline, and with it
- * the excerpt, of its live articles. A section id is its feed id plus
- * suffixes for the locale and experiment arm, such as
- * 'sports__exp5050__lDE_DE', so the feed id is the part before '__'.
- */
-export function autoUpdatesHeadlines(
-  surface: string,
-  sectionId: string,
-): boolean {
-  const feeds = surface === 'NEW_TAB_EN_US' ? EN_US_FEEDS : OTHER_SURFACE_FEEDS;
-  return feeds.has(sectionId.split('__')[0]);
-}
-
-/**
- * Enqueue a batch of the live articles whose headlines auto-update for
- * re-extraction, and return how many jobs went out.
+ * Enqueue a batch of the live articles in sections set to auto-update
+ * for re-extraction, and return how many jobs went out.
  */
 export async function enqueueLiveArticles(): Promise<number> {
   // if the config value is 0, return early.
@@ -70,15 +27,11 @@ export async function enqueueLiveArticles(): Promise<number> {
   }
 
   const results = await Promise.allSettled(
-    SURFACES.map(async (surface) =>
-      (await getLiveMlSections(surface))
-        .filter((section) => autoUpdatesHeadlines(surface, section.externalId))
-        .flatMap((section) => section.articles),
-    ),
+    SURFACES.map((surface) => getScheduledSectionItems(surface)),
   );
 
-  // A corpus item is shared by every section and surface it is scheduled
-  // on, so one job covers it.
+  // A corpus item is shared by every surface it is scheduled on, so one
+  // job covers it.
   const fetched = results.flatMap((r) =>
     r.status === 'fulfilled' ? r.value : [],
   );
