@@ -258,9 +258,11 @@ export async function updateApprovedCorpusItem(
 
 const SECTION_ITEMS_QUERY = `
   query GetScheduledSectionItems($scheduledSurfaceGuid: ID!) {
-    getSectionsWithSectionItems(scheduledSurfaceGuid: $scheduledSurfaceGuid) {
+    getSectionsWithSectionItems(
+      scheduledSurfaceGuid: $scheduledSurfaceGuid
+      autoUpdateMetadata: true
+    ) {
       status
-      autoUpdateMetadata
       sectionItems {
         approvedItem {
           externalId
@@ -286,11 +288,11 @@ const SECTION_ITEMS_QUERY = `
  * Fetch the currently scheduled live articles for a New Tab surface via
  * the Corpus Admin API sections query, mirroring the legacy
  * HydrateSectionItems read. Flattens the items of each LIVE section to
- * LiveArticle; the scheduler de-duplicates them across surfaces. Non-live
+ * LiveArticle; the scheduler de-duplicates them across surfaces. Only
+ * sections that editors set to auto-update are requested. Non-live
  * sections (scheduled, disabled, expired) are skipped, since the admin
- * query, unlike the public one, does not date-filter, and so are sections
- * that editors have not set to auto-update. scheduledSurfaceGuid is the
- * bare surface string, e.g. 'NEW_TAB_EN_US'.
+ * query, unlike the public one, does not date-filter. scheduledSurfaceGuid
+ * is the bare surface string, e.g. 'NEW_TAB_EN_US'.
  */
 export async function getScheduledSectionItems(
   scheduledSurfaceGuid: string,
@@ -305,7 +307,7 @@ export async function getScheduledSectionItems(
 
   const liveArticles: LiveArticle[] = [];
   for (const section of data.getSectionsWithSectionItems ?? []) {
-    if (section.status !== 'LIVE' || !section.autoUpdateMetadata) {
+    if (section.status !== 'LIVE') {
       continue;
     }
     for (const { approvedItem } of section.sectionItems ?? []) {

@@ -75,15 +75,14 @@ const LIVE_1 = {
 
 /**
  * getSectionsWithSectionItems response with two LIVE sections (the
- * second repeats LIVE_1) plus a DISABLED, a SCHEDULED (not-yet-live) and
- * a LIVE section without autoUpdateMetadata, whose items must be skipped.
+ * second repeats LIVE_1) plus a DISABLED and a SCHEDULED (not-yet-live)
+ * section whose items must be skipped.
  */
 export const SECTION_ITEMS_SUCCESS_BODY = {
   data: {
     getSectionsWithSectionItems: [
       {
         status: 'LIVE',
-        autoUpdateMetadata: true,
         sectionItems: [
           { approvedItem: LIVE_1 },
           {
@@ -105,7 +104,6 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
       },
       {
         status: 'LIVE',
-        autoUpdateMetadata: true,
         sectionItems: [
           { approvedItem: LIVE_1 },
           {
@@ -127,7 +125,6 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
       },
       {
         status: 'DISABLED',
-        autoUpdateMetadata: true,
         sectionItems: [
           {
             approvedItem: {
@@ -147,29 +144,7 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
         ],
       },
       {
-        status: 'LIVE',
-        autoUpdateMetadata: false,
-        sectionItems: [
-          {
-            approvedItem: {
-              externalId: 'ext-6',
-              url: 'https://example.com/no-auto-update',
-              title: 'No Auto Update',
-              excerpt: 'Skip me too.',
-              authors: [],
-              status: 'CORPUS',
-              language: 'EN',
-              publisher: 'Example',
-              imageUrl: 'https://s3.amazonaws.com/n.jpg',
-              topic: 'NEWS',
-              isTimeSensitive: false,
-            },
-          },
-        ],
-      },
-      {
         status: 'SCHEDULED',
-        autoUpdateMetadata: true,
         sectionItems: [
           {
             approvedItem: {

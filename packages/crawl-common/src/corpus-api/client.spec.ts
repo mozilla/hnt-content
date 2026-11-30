@@ -113,18 +113,19 @@ describe('corpus-api client', () => {
       expect(url).toBe(CLIENT_OPTS.endpoint);
       const body = JSON.parse(init.body as string);
       expect(body.query).toContain('getSectionsWithSectionItems');
+      expect(body.query).toContain('autoUpdateMetadata: true');
       expect(body.variables.scheduledSurfaceGuid).toBe(SCHEDULED_SURFACE_GUID);
       const headers = init.headers as Record<string, string>;
       expect(headers.authorization).toMatch(/^Bearer eyJ/);
     });
 
-    it('maps items to LiveArticle and skips DISABLED, SCHEDULED and non-auto-update sections', async () => {
+    it('maps items to LiveArticle and skips non-live sections', async () => {
       fetchMock.mockResolvedValueOnce(mockResponse(SECTION_ITEMS_SUCCESS_BODY));
 
       const result = await getScheduledSectionItems(SCHEDULED_SURFACE_GUID);
 
-      // live-1 appears in both LIVE sections that auto-update; the
-      // scheduler de-duplicates it.
+      // live-1 appears in both LIVE sections; the scheduler de-duplicates
+      // it. The DISABLED and SCHEDULED sections are skipped.
       expect(result.map((a) => a.url)).toEqual([
         'https://example.com/live-1',
         'https://example.com/live-2',
@@ -162,7 +163,6 @@ describe('corpus-api client', () => {
             getSectionsWithSectionItems: [
               {
                 status: 'LIVE',
-                autoUpdateMetadata: true,
                 sectionItems: [
                   {
                     approvedItem: {
