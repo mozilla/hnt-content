@@ -75,7 +75,7 @@ export interface ApiSection {
   // query returns non-live sections too (unlike the public query, which
   // date-filters), so only LIVE sections are kept.
   status: string;
-  autoUpdateTitleAndExcerpt: boolean;
+  autoUpdateMetadata: boolean;
   sectionItems: Array<{ approvedItem: ApiApprovedCorpusItem }>;
 }
 

@@ -161,7 +161,7 @@ describe('corpus-api client', () => {
             getSectionsWithSectionItems: [
               {
                 status: 'LIVE',
-                autoUpdateTitleAndExcerpt: true,
+                autoUpdateMetadata: true,
                 sectionItems: [
                   {
                     approvedItem: {

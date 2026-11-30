@@ -260,7 +260,7 @@ const SECTION_ITEMS_QUERY = `
   query GetScheduledSectionItems($scheduledSurfaceGuid: ID!) {
     getSectionsWithSectionItems(scheduledSurfaceGuid: $scheduledSurfaceGuid) {
       status
-      autoUpdateTitleAndExcerpt
+      autoUpdateMetadata
       sectionItems {
         approvedItem {
           externalId
@@ -289,8 +289,8 @@ const SECTION_ITEMS_QUERY = `
  * LiveArticle, de-duplicated by URL (the scheduler must not enqueue the
  * same article twice). Non-live sections (scheduled, disabled, expired) are
  * skipped, since the admin query, unlike the public one, does not
- * date-filter. Sections that editors have not set to autoUpdateTitleAndExcerpt
- * are skipped too. scheduledSurfaceGuid is the bare surface string, e.g.
+ * date-filter. Sections that editors have not set to autoUpdateMetadata are
+ * skipped too. scheduledSurfaceGuid is the bare surface string, e.g.
  * 'NEW_TAB_EN_US'.
  */
 export async function getScheduledSectionItems(
@@ -307,7 +307,7 @@ export async function getScheduledSectionItems(
   const seen = new Set<string>();
   const liveArticles: LiveArticle[] = [];
   for (const section of data.getSectionsWithSectionItems ?? []) {
-    if (section.status !== 'LIVE' || !section.autoUpdateTitleAndExcerpt) {
+    if (section.status !== 'LIVE' || !section.autoUpdateMetadata) {
       continue;
     }
     for (const { approvedItem } of section.sectionItems ?? []) {

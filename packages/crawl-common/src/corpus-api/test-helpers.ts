@@ -77,14 +77,14 @@ const LIVE_1 = {
  * getSectionsWithSectionItems response with two LIVE sections (the
  * second repeats LIVE_1 to exercise URL de-duplication) plus a DISABLED,
  * a SCHEDULED (not-yet-live) and a LIVE section without
- * autoUpdateTitleAndExcerpt, whose items must be skipped.
+ * autoUpdateMetadata, whose items must be skipped.
  */
 export const SECTION_ITEMS_SUCCESS_BODY = {
   data: {
     getSectionsWithSectionItems: [
       {
         status: 'LIVE',
-        autoUpdateTitleAndExcerpt: true,
+        autoUpdateMetadata: true,
         sectionItems: [
           { approvedItem: LIVE_1 },
           {
@@ -106,7 +106,7 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
       },
       {
         status: 'LIVE',
-        autoUpdateTitleAndExcerpt: true,
+        autoUpdateMetadata: true,
         sectionItems: [
           { approvedItem: LIVE_1 },
           {
@@ -128,7 +128,7 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
       },
       {
         status: 'DISABLED',
-        autoUpdateTitleAndExcerpt: true,
+        autoUpdateMetadata: true,
         sectionItems: [
           {
             approvedItem: {
@@ -149,7 +149,7 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
       },
       {
         status: 'LIVE',
-        autoUpdateTitleAndExcerpt: false,
+        autoUpdateMetadata: false,
         sectionItems: [
           {
             approvedItem: {
@@ -170,7 +170,7 @@ export const SECTION_ITEMS_SUCCESS_BODY = {
       },
       {
         status: 'SCHEDULED',
-        autoUpdateTitleAndExcerpt: true,
+        autoUpdateMetadata: true,
         sectionItems: [
           {
             approvedItem: {
