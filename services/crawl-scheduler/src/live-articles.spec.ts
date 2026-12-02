@@ -162,7 +162,12 @@ describe('enqueueLiveArticles', () => {
       .mockRejectedValueOnce(new Error('Corpus API error: 503'))
       .mockRejectedValueOnce(new Error('Corpus API error: 502'));
 
-    await expect(enqueueLiveArticles()).rejects.toThrow(AggregateError);
+    const error = await enqueueLiveArticles().catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(AggregateError);
+    expect(
+      (error as AggregateError).errors.map((e: Error) => e.message),
+    ).toEqual(['Corpus API error: 503', 'Corpus API error: 502']);
     expect(publishedUrls()).toEqual([LIVE_ARTICLE.url]);
   });
 });
