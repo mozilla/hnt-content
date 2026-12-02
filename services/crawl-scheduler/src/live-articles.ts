@@ -26,16 +26,23 @@ export async function enqueueLiveArticles(): Promise<number> {
     return 0;
   }
 
+  // A result is {status: 'fulfilled', value} or {status: 'rejected', reason}.
   const results = await Promise.allSettled(
     SURFACES.map((surface) => getScheduledSectionItems(surface)),
   );
 
   // A corpus item is shared by every surface it is scheduled on, so one
   // job covers it.
-  const fetched = results.flatMap((r) =>
-    r.status === 'fulfilled' ? r.value : [],
-  );
-  const liveArticles = [...new Map(fetched.map((a) => [a.url, a])).values()];
+  const seen = new Set<string>();
+  const liveArticles = results
+    .flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
+    .filter((article) => {
+      if (seen.has(article.url)) {
+        return false;
+      }
+      seen.add(article.url);
+      return true;
+    });
 
   // if there is a limit set on live articles to process per tick, honor it.
   // a null value means no limit - process all of them.
