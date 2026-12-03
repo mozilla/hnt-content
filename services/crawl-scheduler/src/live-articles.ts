@@ -58,10 +58,7 @@ export async function enqueueLiveArticles(): Promise<number> {
   const failures = results.flatMap((r) =>
     r.status === 'rejected' ? [r.reason] : [],
   );
-  if (failures.length === 1) {
-    throw failures[0];
-  }
-  if (failures.length > 1) {
+  if (failures.length > 0) {
     throw new AggregateError(failures, 'Corpus API requests failed');
   }
 

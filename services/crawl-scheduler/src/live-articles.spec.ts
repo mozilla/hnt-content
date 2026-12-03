@@ -143,31 +143,23 @@ describe('enqueueLiveArticles', () => {
     expect(mocks.publishMessage).not.toHaveBeenCalled();
   });
 
-  it('publishes despite one surface failing, then rethrows', async () => {
-    mocks.getScheduledSectionItems
-      .mockResolvedValue([LIVE_ARTICLE])
-      .mockRejectedValueOnce(new Error('Corpus API error: 503'));
+  it.each([
+    [['Corpus API error: 503']],
+    [['Corpus API error: 503', 'Corpus API error: 502']],
+  ])('publishes, then reports the failing surfaces: %j', async (messages) => {
+    mocks.getScheduledSectionItems.mockResolvedValue([LIVE_ARTICLE]);
+    for (const message of messages) {
+      mocks.getScheduledSectionItems.mockRejectedValueOnce(new Error(message));
+    }
 
     // The error reaches the caller so that Sentry records it; main.ts
     // logs it and waits for the next tick rather than exiting.
-    await expect(enqueueLiveArticles()).rejects.toThrow(
-      'Corpus API error: 503',
-    );
-    expect(publishedUrls()).toEqual([LIVE_ARTICLE.url]);
-  });
-
-  it('reports every surface that fails', async () => {
-    mocks.getScheduledSectionItems
-      .mockResolvedValue([LIVE_ARTICLE])
-      .mockRejectedValueOnce(new Error('Corpus API error: 503'))
-      .mockRejectedValueOnce(new Error('Corpus API error: 502'));
-
     const error = await enqueueLiveArticles().catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(AggregateError);
     expect(
       (error as AggregateError).errors.map((e: Error) => e.message),
-    ).toEqual(['Corpus API error: 503', 'Corpus API error: 502']);
+    ).toEqual(messages);
     expect(publishedUrls()).toEqual([LIVE_ARTICLE.url]);
   });
 });
