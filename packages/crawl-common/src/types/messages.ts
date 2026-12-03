@@ -10,7 +10,7 @@ export interface CorpusItem {
   status: 'CORPUS' | 'RECOMMENDATION';
   // Sync with CorpusLanguage in content-monorepo
   // packages/content-common/src/types.ts.
-  language: 'EN' | 'DE' | 'ES' | 'FR' | 'IT';
+  language: 'EN' | 'DE' | 'ES' | 'FR' | 'IT' | 'PL';
   publisher: string;
   image_url: string;
   topic: string;

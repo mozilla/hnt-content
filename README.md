@@ -22,7 +22,7 @@ On each "tick", chooses a subset of publisher landing pages (hardcoded in a JSON
 
 #### Live Articles Loop
 
-Retrieves all articles present in live sections (currently `NEW_TAB_EN_US` only) from the Corpus. Sends each article to the `${environment}-crawl-article` PubSub topic to be processed by the Crawl Worker. Purpose is to update `title` and `excerpt` on existing Corpus items.
+Retrieves the articles in live sections that editors set to auto-update in the Curation Admin Tools, on every surface in `publishers.json`, from the Corpus. Sends each article to the `${environment}-crawl-article` PubSub topic to be processed by the Crawl Worker. Purpose is to update `title` and `excerpt` on existing Corpus items.
 
 ### Crawl Worker
 

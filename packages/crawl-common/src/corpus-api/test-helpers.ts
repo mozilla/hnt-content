@@ -75,8 +75,8 @@ const LIVE_1 = {
 
 /**
  * getSectionsWithSectionItems response with two LIVE sections (the
- * second repeats LIVE_1 to exercise URL de-duplication) plus a DISABLED
- * and a SCHEDULED (not-yet-live) section whose items must be skipped.
+ * second repeats LIVE_1) plus a DISABLED and a SCHEDULED (not-yet-live)
+ * section whose items must be skipped.
  */
 export const SECTION_ITEMS_SUCCESS_BODY = {
   data: {

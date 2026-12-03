@@ -113,22 +113,23 @@ describe('corpus-api client', () => {
       expect(url).toBe(CLIENT_OPTS.endpoint);
       const body = JSON.parse(init.body as string);
       expect(body.query).toContain('getSectionsWithSectionItems');
+      expect(body.query).toContain('autoUpdateMetadata: true');
       expect(body.variables.scheduledSurfaceGuid).toBe(SCHEDULED_SURFACE_GUID);
       const headers = init.headers as Record<string, string>;
       expect(headers.authorization).toMatch(/^Bearer eyJ/);
     });
 
-    it('maps items to LiveArticle, de-duplicates by URL, and skips non-live sections', async () => {
+    it('maps items to LiveArticle and skips non-live sections', async () => {
       fetchMock.mockResolvedValueOnce(mockResponse(SECTION_ITEMS_SUCCESS_BODY));
 
       const result = await getScheduledSectionItems(SCHEDULED_SURFACE_GUID);
 
-      // live-1 appears in two LIVE sections (deduped); the DISABLED and
-      // SCHEDULED sections are skipped; so three unique live articles
-      // remain.
+      // live-1 appears in both LIVE sections; the scheduler de-duplicates
+      // it. The DISABLED and SCHEDULED sections are skipped.
       expect(result.map((a) => a.url)).toEqual([
         'https://example.com/live-1',
         'https://example.com/live-2',
+        'https://example.com/live-1',
         'https://example.com/live-3',
       ]);
       expect(result[0].corpus_item).toMatchObject({
@@ -416,7 +417,7 @@ describe('corpus-api client', () => {
       const promise = getScheduledSectionItems(SCHEDULED_SURFACE_GUID);
       await vi.runAllTimersAsync();
 
-      expect(await promise).toHaveLength(3);
+      expect(await promise).toHaveLength(4);
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
   });

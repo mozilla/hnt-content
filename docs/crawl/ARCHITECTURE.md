@@ -329,7 +329,8 @@ both workers from re-fetching anything crawled recently; see
 
 Articles already curated for New Tab take a shorter path, because the scheduler
 enqueues them itself and no discovery step runs. Publishers often revise a
-headline as a story develops, so we revisit them to keep New Tab current.
+headline as a story develops, so we revisit them to keep New Tab current, but
+only in sections that editors set to auto-update.
 
 ```mermaid
 %%{init: {'sequence':{'mirrorActors':false,'width':150,'actorMargin':35,'diagramMarginX':100,'boxMargin':8,'messageMargin':26,'diagramMarginY':26,'messageAlign':'left'}, 'themeVariables':{'actorBkg':'#eef2f7','actorBorder':'#90a4ae','actorTextColor':'#1b2631','noteBkgColor':'#fdf2e9','noteBorderColor':'#935116','noteTextColor':'#5b3410'}}}%%

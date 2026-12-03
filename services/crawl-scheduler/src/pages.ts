@@ -8,7 +8,7 @@ import { publishMessage } from 'pubsub';
 import config from './config.js';
 import publishers from './data/publishers.json' with { type: 'json' };
 
-const { pages }: PublisherList = publishers;
+export const { pages }: PublisherList = publishers;
 
 /**
  * Return the page's offset in minutes into the crawl interval, from a

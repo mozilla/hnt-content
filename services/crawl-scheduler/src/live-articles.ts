@@ -7,11 +7,18 @@ import {
 } from 'crawl-common';
 import { publishMessage } from 'pubsub';
 import config from './config.js';
+import { pages } from './pages.js';
 import { randomBatch } from './random-batch.js';
 
+// A market launches with its publisher pages, so the surfaces we crawl
+// pages for are the ones with live articles to refresh.
+const SURFACES = [
+  ...new Set(pages.flatMap((page) => page.contexts.map((c) => c.surface_id))),
+];
+
 /**
- * Enqueue a batch of the live articles scheduled on New Tab for
- * re-extraction, and return how many jobs went out.
+ * Enqueue a batch of the live articles in sections set to auto-update
+ * for re-extraction, and return how many jobs went out.
  */
 export async function enqueueLiveArticles(): Promise<number> {
   // if the config value is 0, return early.
@@ -19,10 +26,23 @@ export async function enqueueLiveArticles(): Promise<number> {
     return 0;
   }
 
-  // We refresh only the en-US surface, as the legacy pipeline did. We
-  // do not know whether that is still what editorial wants; HNT-2426
-  // tracks the question.
-  const liveArticles = await getScheduledSectionItems('NEW_TAB_EN_US');
+  // A result is {status: 'fulfilled', value} or {status: 'rejected', reason}.
+  const results = await Promise.allSettled(
+    SURFACES.map((surface) => getScheduledSectionItems(surface)),
+  );
+
+  // A corpus item is shared by every surface it is scheduled on, so one
+  // job covers it.
+  const seen = new Set<string>();
+  const liveArticles = results
+    .flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
+    .filter((article) => {
+      if (seen.has(article.url)) {
+        return false;
+      }
+      seen.add(article.url);
+      return true;
+    });
 
   // if there is a limit set on live articles to process per tick, honor it.
   // a null value means no limit - process all of them.
@@ -32,6 +52,15 @@ export async function enqueueLiveArticles(): Promise<number> {
       : liveArticles;
 
   await Promise.all(batch.map(publishCrawlJob));
+
+  // Throw only after publishing, so one failing surface does not stop the
+  // refresh on the others, and Sentry still records every failure.
+  const failures = results.flatMap((r) =>
+    r.status === 'rejected' ? [r.reason] : [],
+  );
+  if (failures.length > 0) {
+    throw new AggregateError(failures, 'Corpus API requests failed');
+  }
 
   return batch.length;
 }

@@ -19,7 +19,7 @@ are listed below.
 | Several publisher pages link the same article | ❌ No, one extraction serves them all |
 | The article returns a 404 or other non-recoverable error | ❌ No, there is nothing left to fetch |
 | At-least-once delivery duplicates a job | ❌ No, another worker has it or already did it |
-| An article is live on New Tab | ✅ Yes, every 15 minutes so headlines remain accurate |
+| An article is live on New Tab in a section set to auto-update | ✅ Yes, every 15 minutes so headlines remain accurate |
 | Extraction fails with a [520](https://docs.zyte.com/zyte-api/usage/errors.html#ban-responses) or other recoverable error | ✅ Yes, Zyte recommends retrying, and doesn't charge for them |
 | Zyte experiences an outage | ✅ Yes, because the crawler should recover on its own |
 | Our record of the extraction expired | ✅ Yes, we balance the cost of re-extracting old featured articles against the cost of storing more records in Redis |

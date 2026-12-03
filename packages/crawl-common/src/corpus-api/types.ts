@@ -1,4 +1,5 @@
 import type { JWK, JWKParameters } from 'jose';
+import type { CorpusItem } from '../types/messages.js';
 
 /** Options for configuring the Corpus Admin API client. */
 export interface CorpusApiClientOptions {
@@ -33,7 +34,7 @@ export interface UpdateApprovedCorpusItemInput {
   excerpt: string;
   authors: Array<{ name: string; sortOrder: number }>;
   status: 'CORPUS' | 'RECOMMENDATION';
-  language: 'EN' | 'DE' | 'ES' | 'FR' | 'IT';
+  language: CorpusItem['language'];
   publisher: string;
   imageUrl: string;
   topic: string;

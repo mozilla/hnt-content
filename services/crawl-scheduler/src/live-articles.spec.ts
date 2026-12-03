@@ -22,6 +22,7 @@ vi.mock('pubsub', () => ({ publishMessage: mocks.publishMessage }));
 
 import config from './config.js';
 import { enqueueLiveArticles } from './live-articles.js';
+import { pages } from './pages.js';
 
 const CORPUS_ITEM = {
   external_id: 'ext-1',
@@ -67,13 +68,16 @@ afterEach(() => {
 });
 
 describe('enqueueLiveArticles', () => {
-  it('publishes one crawl-article job per live article', async () => {
+  it('publishes one job for an article scheduled on every surface', async () => {
     mocks.getScheduledSectionItems.mockResolvedValue([LIVE_ARTICLE]);
 
     expect(await enqueueLiveArticles()).toBe(1);
-    expect(mocks.getScheduledSectionItems).toHaveBeenCalledWith(
-      'NEW_TAB_EN_US',
+    const surfaces = new Set(
+      pages.flatMap((page) => page.contexts.map((c) => c.surface_id)),
     );
+    expect(mocks.getScheduledSectionItems.mock.calls.map(([s]) => s)).toEqual([
+      ...surfaces,
+    ]);
     expect(mocks.publishMessage).toHaveBeenCalledOnce();
     expect(mocks.publishMessage).toHaveBeenCalledWith(
       crawlConfig.crawlArticlePubSub.topic,
@@ -139,19 +143,23 @@ describe('enqueueLiveArticles', () => {
     expect(mocks.publishMessage).not.toHaveBeenCalled();
   });
 
-  it('lets a Corpus API failure through and keeps ticking after it', async () => {
-    mocks.getScheduledSectionItems.mockRejectedValueOnce(
-      new Error('Corpus API error: 503'),
-    );
+  it.each([
+    [['Corpus API error: 503']],
+    [['Corpus API error: 503', 'Corpus API error: 502']],
+  ])('publishes, then reports the failing surfaces: %j', async (messages) => {
+    mocks.getScheduledSectionItems.mockResolvedValue([LIVE_ARTICLE]);
+    for (const message of messages) {
+      mocks.getScheduledSectionItems.mockRejectedValueOnce(new Error(message));
+    }
 
     // The error reaches the caller so that Sentry records it; main.ts
     // logs it and waits for the next tick rather than exiting.
-    await expect(enqueueLiveArticles()).rejects.toThrow(
-      'Corpus API error: 503',
-    );
-    expect(mocks.publishMessage).not.toHaveBeenCalled();
+    const error = await enqueueLiveArticles().catch((e: unknown) => e);
 
-    mocks.getScheduledSectionItems.mockResolvedValue([LIVE_ARTICLE]);
-    expect(await enqueueLiveArticles()).toBe(1);
+    expect(error).toBeInstanceOf(AggregateError);
+    expect(
+      (error as AggregateError).errors.map((e: Error) => e.message),
+    ).toEqual(messages);
+    expect(publishedUrls()).toEqual([LIVE_ARTICLE.url]);
   });
 });
