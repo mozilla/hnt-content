@@ -3978,14 +3978,19 @@
       ]
     },
     {
+      "url": "https://biographic.com/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_US",
+          "topic": "education-science"
+        }
+      ]
+    },
+    {
       "url": "https://www.biographic.com/story-type/article/",
       "contexts": [
         {
           "surface_id": "NEW_TAB_EN_CA",
-          "topic": "education-science"
-        },
-        {
-          "surface_id": "NEW_TAB_EN_US",
           "topic": "education-science"
         }
       ]
@@ -5517,29 +5522,11 @@
       ]
     },
     {
-      "url": "https://www.clarin.com/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ROW",
-          "topic": "headlines"
-        }
-      ]
-    },
-    {
       "url": "https://www.clarin.com/deportes",
       "contexts": [
         {
           "surface_id": "NEW_TAB_ES_ROW",
           "topic": "sports"
-        }
-      ]
-    },
-    {
-      "url": "https://www.clarin.com/economia",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ROW",
-          "topic": "business"
         }
       ]
     },
@@ -5675,10 +5662,6 @@
       "contexts": [
         {
           "surface_id": "NEW_TAB_EN_CA",
-          "topic": "hobbies"
-        },
-        {
-          "surface_id": "NEW_TAB_EN_INTL",
           "topic": "hobbies"
         },
         {
@@ -6159,6 +6142,15 @@
         {
           "surface_id": "NEW_TAB_IT_IT",
           "topic": "education-science"
+        }
+      ]
+    },
+    {
+      "url": "https://www.corriere.it/scuola/primaria/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_IT_IT",
+          "topic": "society-parenting"
         }
       ]
     },
@@ -8391,6 +8383,15 @@
       ]
     },
     {
+      "url": "https://dziecisawazne.pl/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_PL_PL",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
       "url": "https://dzieje.pl/",
       "contexts": [
         {
@@ -8528,15 +8529,6 @@
         {
           "surface_id": "NEW_TAB_EN_IE",
           "topic": "arts"
-        }
-      ]
-    },
-    {
-      "url": "https://www.echolive.ie/nationalnews/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_IE",
-          "topic": "headlines"
         }
       ]
     },
@@ -8795,15 +8787,6 @@
         {
           "surface_id": "NEW_TAB_PL_PL",
           "topic": "education-science"
-        }
-      ]
-    },
-    {
-      "url": "https://elcomercio.pe/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ROW",
-          "topic": "headlines"
         }
       ]
     },
@@ -10304,15 +10287,6 @@
       ]
     },
     {
-      "url": "https://www.eluniversal.com.mx/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ROW",
-          "topic": "headlines"
-        }
-      ]
-    },
-    {
       "url": "https://www.eluniversal.com.mx/cartera/",
       "contexts": [
         {
@@ -11529,6 +11503,15 @@
       ]
     },
     {
+      "url": "https://www.fanpage.it/wamily/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_IT_IT",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
       "url": "https://www.farmersjournal.ie/farming-news/agribusiness-news/58",
       "contexts": [
         {
@@ -11964,6 +11947,15 @@
       ]
     },
     {
+      "url": "https://financialpost.com/category/investing/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_CA",
+          "topic": "finance"
+        }
+      ]
+    },
+    {
       "url": "https://financialpost.com/category/news/",
       "contexts": [
         {
@@ -12005,6 +11997,24 @@
         {
           "surface_id": "NEW_TAB_EN_CA",
           "topic": "finance"
+        }
+      ]
+    },
+    {
+      "url": "https://financialpost.com/category/real-estate/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_CA",
+          "topic": "finance"
+        }
+      ]
+    },
+    {
+      "url": "https://financialpost.com/category/technology/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_CA",
+          "topic": "tech"
         }
       ]
     },
@@ -13394,15 +13404,6 @@
       ]
     },
     {
-      "url": "https://www.fxmag.pl/gospodarka/budzet-i-podatkifxmag.pll",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_PL_PL",
-          "topic": "finance"
-        }
-      ]
-    },
-    {
       "url": "https://www.fxmag.pl/gospodarka/praca",
       "contexts": [
         {
@@ -14654,7 +14655,7 @@
       ]
     },
     {
-      "url": "https://gq.pl/self-care/zdrowie",
+      "url": "https://gq.pl/self-care",
       "contexts": [
         {
           "surface_id": "NEW_TAB_PL_PL",
@@ -15008,6 +15009,15 @@
       ]
     },
     {
+      "url": "https://www.greenme.it/lifestyle/bambini/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_IT_IT",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
       "url": "https://www.greenme.it/tag/governance/",
       "contexts": [
         {
@@ -15116,43 +15126,7 @@
       ]
     },
     {
-      "url": "https://www.handelszeitung.ch/beruf",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "finance"
-        }
-      ]
-    },
-    {
-      "url": "https://www.handelszeitung.ch/geld",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "finance"
-        }
-      ]
-    },
-    {
-      "url": "https://www.handelszeitung.ch/konjunktur",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "finance"
-        }
-      ]
-    },
-    {
-      "url": "https://www.handelszeitung.ch/tech",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "tech"
-        }
-      ]
-    },
-    {
-      "url": "https://www.handelszeitung.ch/unternehmen",
+      "url": "https://www.handelszeitung.ch/",
       "contexts": [
         {
           "surface_id": "NEW_TAB_DE_CH",
@@ -17823,6 +17797,15 @@
       ]
     },
     {
+      "url": "https://www.iodonna.it/attualita/famiglia-e-lavoro/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_IT_IT",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
       "url": "https://www.iodonna.it/benessere/diete-alimentazione/",
       "contexts": [
         {
@@ -18879,15 +18862,6 @@
       ]
     },
     {
-      "url": "https://www.lanacion.com.ar/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ROW",
-          "topic": "headlines"
-        }
-      ]
-    },
-    {
       "url": "https://www.lanacion.com.ar/ciencia/",
       "contexts": [
         {
@@ -19082,15 +19056,6 @@
         {
           "surface_id": "NEW_TAB_IT_IT",
           "topic": "travel"
-        }
-      ]
-    },
-    {
-      "url": "https://www.latercera.com/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ROW",
-          "topic": "headlines"
         }
       ]
     },
@@ -20297,7 +20262,7 @@
       ]
     },
     {
-      "url": "https://www.lifegate.it/alimentazione",
+      "url": "https://www.lifegate.it/categoria/alimentazione",
       "contexts": [
         {
           "surface_id": "NEW_TAB_IT_IT",
@@ -20306,7 +20271,7 @@
       ]
     },
     {
-      "url": "https://www.lifegate.it/ambiente",
+      "url": "https://www.lifegate.it/categoria/ambiente",
       "contexts": [
         {
           "surface_id": "NEW_TAB_IT_IT",
@@ -20315,7 +20280,7 @@
       ]
     },
     {
-      "url": "https://www.lifegate.it/economia",
+      "url": "https://www.lifegate.it/categoria/economia",
       "contexts": [
         {
           "surface_id": "NEW_TAB_IT_IT",
@@ -20324,7 +20289,7 @@
       ]
     },
     {
-      "url": "https://www.lifegate.it/energia",
+      "url": "https://www.lifegate.it/categoria/energia",
       "contexts": [
         {
           "surface_id": "NEW_TAB_IT_IT",
@@ -20333,7 +20298,7 @@
       ]
     },
     {
-      "url": "https://www.lifegate.it/salute",
+      "url": "https://www.lifegate.it/categoria/salute",
       "contexts": [
         {
           "surface_id": "NEW_TAB_IT_IT",
@@ -20347,15 +20312,6 @@
         {
           "surface_id": "NEW_TAB_IT_IT",
           "topic": "society-parenting"
-        }
-      ]
-    },
-    {
-      "url": "https://www.lifegate.it/tecnologia-e-scienza",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "tech"
         }
       ]
     },
@@ -21030,6 +20986,15 @@
         {
           "surface_id": "NEW_TAB_PL_PL",
           "topic": "finance"
+        }
+      ]
+    },
+    {
+      "url": "https://mamydziecko.pl/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_PL_PL",
+          "topic": "society-parenting"
         }
       ]
     },
@@ -21763,10 +21728,6 @@
       "contexts": [
         {
           "surface_id": "NEW_TAB_EN_GB",
-          "topic": "health"
-        },
-        {
-          "surface_id": "NEW_TAB_EN_ROW",
           "topic": "health"
         }
       ]
@@ -23218,15 +23179,6 @@
       ]
     },
     {
-      "url": "https://nationalpost.com/category/life/moneywise-pro/future-money/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_CA",
-          "topic": "finance"
-        }
-      ]
-    },
-    {
       "url": "https://nationalpost.com/category/sports/",
       "contexts": [
         {
@@ -24377,6 +24329,33 @@
       ]
     },
     {
+      "url": "https://www.nostrofiglio.it/bambino",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_IT_IT",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
+      "url": "https://www.nostrofiglio.it/bambino/psicologia",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_IT_IT",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
+      "url": "https://www.nostrofiglio.it/tag/compiti",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_IT_IT",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
       "url": "https://notesfrompoland.com/category/po-polsku/",
       "contexts": [
         {
@@ -25307,15 +25286,6 @@
       ]
     },
     {
-      "url": "https://www.ofeminin.pl/czas-wolny",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_PL_PL",
-          "topic": "travel"
-        }
-      ]
-    },
-    {
       "url": "https://www.ofeminin.pl/dziecko",
       "contexts": [
         {
@@ -25692,6 +25662,15 @@
       ]
     },
     {
+      "url": "https://parentscanada.com/category/expecting/?e-page-00b0f1f=2",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_CA",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
       "url": "https://parentscanada.com/category/family-life/",
       "contexts": [
         {
@@ -25701,7 +25680,34 @@
       ]
     },
     {
+      "url": "https://parentscanada.com/category/food/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_CA",
+          "topic": "food"
+        }
+      ]
+    },
+    {
+      "url": "https://parentscanada.com/category/preschool/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_CA",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
       "url": "https://parentscanada.com/category/school/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_CA",
+          "topic": "society-parenting"
+        }
+      ]
+    },
+    {
+      "url": "https://parentscanada.com/category/toddler/",
       "contexts": [
         {
           "surface_id": "NEW_TAB_EN_CA",
@@ -26369,10 +26375,6 @@
         {
           "surface_id": "NEW_TAB_EN_IE",
           "topic": "education-science"
-        },
-        {
-          "surface_id": "NEW_TAB_EN_ROW",
-          "topic": "education-science"
         }
       ]
     },
@@ -26418,6 +26420,15 @@
         {
           "surface_id": "NEW_TAB_PL_PL",
           "topic": "health"
+        }
+      ]
+    },
+    {
+      "url": "https://portalparentingowy.pl",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_PL_PL",
+          "topic": "society-parenting"
         }
       ]
     },
@@ -29353,15 +29364,20 @@
       ]
     },
     {
-      "url": "https://www.schweizer-illustrierte.ch/dossier/wissenswertes",
+      "url": "https://www.schoener-wohnen.de/einrichten/33460-thma-homestory",
       "contexts": [
         {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "society-parenting"
-        },
+          "surface_id": "NEW_TAB_DE_DE",
+          "topic": "home"
+        }
+      ]
+    },
+    {
+      "url": "https://www.schoener-wohnen.de/einrichten/9316-thma-einrichtungsstile",
+      "contexts": [
         {
           "surface_id": "NEW_TAB_DE_DE",
-          "topic": "society-parenting"
+          "topic": "home"
         }
       ]
     },
@@ -30978,6 +30994,15 @@
       ]
     },
     {
+      "url": "https://sport.orf.at/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_DE_AT",
+          "topic": "sports"
+        }
+      ]
+    },
+    {
       "url": "https://www.sport.pl/koszykowka/0,0.html#e=NavLink",
       "contexts": [
         {
@@ -31344,10 +31369,6 @@
     {
       "url": "https://www.sportschau.de/",
       "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_AT",
-          "topic": "sports"
-        },
         {
           "surface_id": "NEW_TAB_DE_DE",
           "topic": "sports"
@@ -32506,20 +32527,20 @@
       ]
     },
     {
+      "url": "https://www.swissinfo.ch/ger/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_DE_CH",
+          "topic": "education-science"
+        }
+      ]
+    },
+    {
       "url": "https://www.swissinfo.ch/ger/agrarwirtschaft/?nab=0",
       "contexts": [
         {
           "surface_id": "NEW_TAB_DE_CH",
           "topic": "business"
-        }
-      ]
-    },
-    {
-      "url": "https://www.swissinfo.ch/ger/forschungsfronten/?nab=0",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "education-science"
         }
       ]
     },
@@ -32715,10 +32736,6 @@
         {
           "surface_id": "NEW_TAB_DE_CH",
           "topic": "hobbies"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "hobbies"
         }
       ]
     },
@@ -32731,10 +32748,6 @@
         },
         {
           "surface_id": "NEW_TAB_DE_CH",
-          "topic": "tech"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_DE",
           "topic": "tech"
         }
       ]
@@ -32779,10 +32792,6 @@
         {
           "surface_id": "NEW_TAB_DE_CH",
           "topic": "tech"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "tech"
         }
       ]
     },
@@ -32792,19 +32801,6 @@
         {
           "surface_id": "NEW_TAB_DE_AT",
           "topic": "tech"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "tech"
-        }
-      ]
-    },
-    {
-      "url": "https://www.t-online.de/finanzen/aktuelles/immobilien/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "finance"
         }
       ]
     },
@@ -32853,10 +32849,6 @@
         {
           "surface_id": "NEW_TAB_DE_CH",
           "topic": "tech"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "tech"
         }
       ]
     },
@@ -32891,29 +32883,7 @@
       "contexts": [
         {
           "surface_id": "NEW_TAB_DE_DE",
-          "topic": "government"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_DE",
           "topic": "headlines"
-        }
-      ]
-    },
-    {
-      "url": "https://www.t-online.de/nachrichten/ausland/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "government"
-        }
-      ]
-    },
-    {
-      "url": "https://www.t-online.de/nachrichten/deutschland/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "government"
         }
       ]
     },
@@ -32940,15 +32910,6 @@
       ]
     },
     {
-      "url": "https://www.t-online.de/sport/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "sports"
-        }
-      ]
-    },
-    {
       "url": "https://www.t-online.de/sport/mehr-sport/",
       "contexts": [
         {
@@ -32958,15 +32919,6 @@
         {
           "surface_id": "NEW_TAB_DE_DE",
           "topic": "sports"
-        }
-      ]
-    },
-    {
-      "url": "https://www.t-online.de/unterhaltung/kino/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "arts"
         }
       ]
     },
@@ -38684,69 +38636,6 @@
       ]
     },
     {
-      "url": "https://www.washingtonpost.com/business/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_US",
-          "topic": "business"
-        }
-      ]
-    },
-    {
-      "url": "https://www.washingtonpost.com/business/technology/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_US",
-          "topic": "tech"
-        }
-      ]
-    },
-    {
-      "url": "https://www.washingtonpost.com/business/work/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_US",
-          "topic": "business"
-        }
-      ]
-    },
-    {
-      "url": "https://www.washingtonpost.com/parenting/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_US",
-          "topic": "society-parenting"
-        }
-      ]
-    },
-    {
-      "url": "https://www.washingtonpost.com/personal-finance/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_US",
-          "topic": "finance"
-        }
-      ]
-    },
-    {
-      "url": "https://www.washingtonpost.com/politics/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_US",
-          "topic": "government"
-        }
-      ]
-    },
-    {
-      "url": "https://www.washingtonpost.com/wellbeing/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_EN_US",
-          "topic": "health"
-        }
-      ]
-    },
-    {
       "url": "https://www.watson.ch/",
       "contexts": [
         {
@@ -39404,33 +39293,6 @@
       ]
     },
     {
-      "url": "https://www.wireltern.ch/erziehung",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "society-parenting"
-        }
-      ]
-    },
-    {
-      "url": "https://www.wireltern.ch/familie",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "society-parenting"
-        }
-      ]
-    },
-    {
-      "url": "https://www.wireltern.ch/gesundheit",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "society-parenting"
-        }
-      ]
-    },
-    {
       "url": "https://www.wissenschaft.de/damals/",
       "contexts": [
         {
@@ -39708,10 +39570,6 @@
       "contexts": [
         {
           "surface_id": "NEW_TAB_ES_ES",
-          "topic": "education-science"
-        },
-        {
-          "surface_id": "NEW_TAB_ES_ROW",
           "topic": "education-science"
         }
       ]
@@ -40369,6 +40227,15 @@
         {
           "surface_id": "NEW_TAB_PL_PL",
           "topic": "sports"
+        }
+      ]
+    },
+    {
+      "url": "https://zwierciadlo.pl/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_PL_PL",
+          "topic": "arts"
         }
       ]
     }
