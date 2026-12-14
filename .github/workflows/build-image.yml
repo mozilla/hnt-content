@@ -40,6 +40,7 @@ jobs:
         with:
           name: image
           path: image.tar
+          if-no-files-found: error
           # Both publishers download the image within minutes; one day leaves
           # time to rerun a failed publish without storing large artifacts.
           retention-days: 1
@@ -74,7 +75,7 @@ jobs:
           docker tag hnt-content:build "${IMAGE}:latest"
 
       - name: Push images to GAR
-        uses: mozilla-it/deploy-actions/docker-push@4784cb70739a4f32ce010921f60fb1ebbc791a38 # v6.2.2
+        uses: mozilla/deploy-actions/docker-push@4784cb70739a4f32ce010921f60fb1ebbc791a38 # v6.2.2
         with:
           project_id: moz-fx-hnt-prod
           # The sha tag goes first because cancel-in-progress can stop the job
