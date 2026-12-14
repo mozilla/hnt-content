@@ -20,7 +20,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  # Not named "build": the main ruleset requires a check with that name from
+  # pull-request.yml, and a dev push of a PR's commit must not satisfy it.
+  build-image:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -46,15 +48,13 @@ jobs:
           retention-days: 1
 
   push-latest:
-    needs: build
-    # This job runs on the push to main itself, so github.ref names the branch
-    # that was pushed. A tag that happens to be called "main" has the ref
-    # refs/tags/main and is skipped here.
+    needs: build-image
+    # Skip the job on dev pushes, which publish through push-dev-image.yml.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Google grants the registry write credential only to jobs in the build
-    # environment, and that environment admits only the main branch. Removing
-    # the if above on dev therefore fails the job instead of publishing.
+    # environment, which admits only the branch main. A job on dev, or on a
+    # tag named main, is rejected even if its copy of this file drops the if.
     environment: build
     # id-token: write lets the job request the GitHub OIDC token that Google
     # exchanges for the registry credential.

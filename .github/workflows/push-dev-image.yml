@@ -14,12 +14,6 @@ on:
 
 permissions: {}
 
-# Cancel a running publish when a newer dev build finishes, so the newest
-# build is the one left under the "dev" tag.
-concurrency:
-  group: push-dev-image
-  cancel-in-progress: true
-
 jobs:
   push:
     # The branches filter above matches any run of a workflow named "Build
@@ -31,6 +25,12 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
+    # Cancel a running publish when a newer dev build is published, so the
+    # newest build is left under "dev". This is set on the job, not the
+    # workflow, so runs skipped by the if above cannot cancel a publish.
+    concurrency:
+      group: push-dev-image
+      cancel-in-progress: true
     # Google grants the registry write credential only to jobs in the build
     # environment. A workflow_run job always runs on main, so the
     # environment's main-only rule admits it.
