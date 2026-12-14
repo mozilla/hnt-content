@@ -1,0 +1,67 @@
+name: Push image
+
+# Publish the image from build-image.yml under the tag argocd-image-updater
+# follows: main pushes "latest" (stage and prod), dev pushes "dev" (hnt-dev).
+# GitHub runs workflow_run workflows from the default branch, so code on dev
+# can change what goes into its image but not which tag it gets. That lets the
+# build environment, which holds the prod registry credential, allow only main.
+on:
+  workflow_run:
+    workflows: ['Build image']
+    types: [completed]
+    branches: [main, dev]
+
+permissions: {}
+
+concurrency:
+  group: push-image-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  push:
+    # Only pushes in this repo, which need write access; a fork pull request
+    # can also run a workflow named "Build image" on a branch named main or
+    # dev.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: build
+    permissions:
+      actions: read
+      id-token: write
+    # Everything the tag step needs is an env var, never an inline ${{ }}:
+    # expressions are pasted into the script before bash parses it, so quoting
+    # cannot contain a hostile value.
+    env:
+      IMAGE: us-docker.pkg.dev/moz-fx-hnt-prod/hnt-prod/hnt-content
+      CHANNEL_TAG: ${{ github.event.workflow_run.head_branch == 'main' && 'latest' || 'dev' }}
+      # Plain sha tags are reserved for main, even when dev shares a commit.
+      SHA_TAG: ${{ github.event.workflow_run.head_branch == 'main' && '' || 'dev-' }}${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # Tags come only from this workflow; any tags inside image.tar are
+      # never pushed.
+      - name: Tag image
+        run: |
+          docker load -i image.tar
+          docker tag hnt-content:build "${IMAGE}:${SHA_TAG}"
+          docker tag hnt-content:build "${IMAGE}:${CHANNEL_TAG}"
+
+      - name: Push images to GAR
+        uses: mozilla-it/deploy-actions/docker-push@4784cb70739a4f32ce010921f60fb1ebbc791a38 # v6.2.2
+        with:
+          project_id: moz-fx-hnt-prod
+          # Sha tag first: cancel-in-progress can stop the job between tag
+          # pushes, and the channel tag must never point at a digest whose
+          # sha tag was never pushed.
+          image_tags: |-
+            ${{ env.IMAGE }}:${{ env.SHA_TAG }}
+            ${{ env.IMAGE }}:${{ env.CHANNEL_TAG }}
+          workload_identity_pool_project_number: ${{ vars.GCPV2_WORKLOAD_IDENTITY_POOL_PROJECT_NUMBER }}

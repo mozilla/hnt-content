@@ -1,16 +1,17 @@
-name: Build dev image
+name: Build image
 
-# Build only. The dev branch is unprotected, so this workflow gets no
-# registry credentials; push-dev-image.yml pushes the result as :dev.
+# Build only, without registry credentials: dev is unprotected, so code on it
+# must not be able to choose a tag. push-image.yml publishes the result.
 on:
   push:
     branches:
+      - main
       - dev
 
 permissions: {}
 
 concurrency:
-  group: build-dev-image
+  group: build-image-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
