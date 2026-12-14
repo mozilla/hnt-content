@@ -1,0 +1,37 @@
+name: Build dev image
+
+# Build only. The dev branch is unprotected, so this workflow gets no
+# registry credentials; push-dev-image.yml pushes the result as :dev.
+on:
+  push:
+    branches:
+      - dev
+
+permissions: {}
+
+concurrency:
+  group: build-dev-image
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Build Docker image
+        run: |
+          docker build . --build-arg GIT_SHA="${GIT_SHA}" -t hnt-content:build
+          docker save -o image.tar hnt-content:build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
