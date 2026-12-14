@@ -1,7 +1,10 @@
 name: Build image
 
-# Build only, without registry credentials: dev is unprotected, so code on it
-# must not be able to choose a tag. push-image.yml publishes the result.
+# Build the image on pushes to main and dev, and publish main's build as
+# "latest", which stage and prod deploy. Anyone with write access can
+# force-push dev and so run any code in this file, which is why the build job
+# holds no registry credential. Dev builds are published by
+# push-dev-image.yml.
 on:
   push:
     branches:
@@ -10,6 +13,8 @@ on:
 
 permissions: {}
 
+# Cancel a running build when a newer push to the same branch arrives, so an
+# older build cannot finish last and publish older code under the channel tag.
 concurrency:
   group: build-image-${{ github.ref }}
   cancel-in-progress: true
@@ -35,4 +40,47 @@ jobs:
         with:
           name: image
           path: image.tar
+          # Both publishers download the image within minutes; one day leaves
+          # time to rerun a failed publish without storing large artifacts.
           retention-days: 1
+
+  push-latest:
+    needs: build
+    # This job runs on the push to main itself, so github.ref names the branch
+    # that was pushed. A tag that happens to be called "main" has the ref
+    # refs/tags/main and is skipped here.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Google grants the registry write credential only to jobs in the build
+    # environment, and that environment admits only the main branch. Removing
+    # the if above on dev therefore fails the job instead of publishing.
+    environment: build
+    # id-token: write lets the job request the GitHub OIDC token that Google
+    # exchanges for the registry credential.
+    permissions:
+      id-token: write
+    env:
+      IMAGE: us-docker.pkg.dev/moz-fx-hnt-prod/hnt-prod/hnt-content
+      GIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+
+      - name: Tag image
+        run: |
+          docker load -i image.tar
+          docker tag hnt-content:build "${IMAGE}:${GIT_SHA}"
+          docker tag hnt-content:build "${IMAGE}:latest"
+
+      - name: Push images to GAR
+        uses: mozilla-it/deploy-actions/docker-push@4784cb70739a4f32ce010921f60fb1ebbc791a38 # v6.2.2
+        with:
+          project_id: moz-fx-hnt-prod
+          # The sha tag goes first because cancel-in-progress can stop the job
+          # between pushes, and "latest" must not deploy an image that no sha
+          # tag identifies.
+          image_tags: |-
+            ${{ env.IMAGE }}:${{ env.GIT_SHA }}
+            ${{ env.IMAGE }}:latest
+          workload_identity_pool_project_number: ${{ vars.GCPV2_WORKLOAD_IDENTITY_POOL_PROJECT_NUMBER }}

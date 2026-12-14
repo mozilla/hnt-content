@@ -1,0 +1,74 @@
+name: Push dev image
+
+# Publish the image that build-image.yml built from dev as "dev", which hnt-dev
+# deploys. The build environment admits only main, so a job running on dev
+# cannot get the registry credential. GitHub instead runs a workflow_run
+# workflow from the copy of this file on main, which lets it hold the
+# credential while code on dev can only change what goes into the image. The
+# tags below are fixed, so this workflow can never publish "latest".
+on:
+  workflow_run:
+    workflows: ['Build image']
+    types: [completed]
+    branches: [dev]
+
+permissions: {}
+
+# Cancel a running publish when a newer dev build finishes, so the newest
+# build is the one left under the "dev" tag.
+concurrency:
+  group: push-dev-image
+  cancel-in-progress: true
+
+jobs:
+  push:
+    # The branches filter above matches any run of a workflow named "Build
+    # image" for a ref named dev, including one in a fork pull request that
+    # adds such a workflow. These checks accept only a successful build started
+    # by a push to this repo, which requires write access.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    # Google grants the registry write credential only to jobs in the build
+    # environment. A workflow_run job always runs on main, so the
+    # environment's main-only rule admits it.
+    environment: build
+    # actions: read lets the job download the build run's artifact, and
+    # id-token: write lets it request the GitHub OIDC token that Google
+    # exchanges for the registry credential.
+    permissions:
+      actions: read
+      id-token: write
+    env:
+      IMAGE: us-docker.pkg.dev/moz-fx-hnt-prod/hnt-prod/hnt-content
+      # Dev images get a "dev-" prefix so a plain sha tag always names the
+      # image main built. A dev build of the same commit can contain anything,
+      # so it must not repoint that tag.
+      SHA_TAG: dev-${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Tag image
+        run: |
+          docker load -i image.tar
+          docker tag hnt-content:build "${IMAGE}:${SHA_TAG}"
+          docker tag hnt-content:build "${IMAGE}:dev"
+
+      - name: Push images to GAR
+        uses: mozilla-it/deploy-actions/docker-push@4784cb70739a4f32ce010921f60fb1ebbc791a38 # v6.2.2
+        with:
+          project_id: moz-fx-hnt-prod
+          # Only these tags are pushed, so tags that code on dev saved in
+          # image.tar never reach the registry. The sha tag goes first because
+          # cancel-in-progress can stop the job between pushes, and "dev" must
+          # not deploy an image that no sha tag identifies.
+          image_tags: |-
+            ${{ env.IMAGE }}:${{ env.SHA_TAG }}
+            ${{ env.IMAGE }}:dev
+          workload_identity_pool_project_number: ${{ vars.GCPV2_WORKLOAD_IDENTITY_POOL_PROJECT_NUMBER }}
