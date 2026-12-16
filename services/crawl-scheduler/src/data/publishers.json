@@ -4374,6 +4374,15 @@
       ]
     },
     {
+      "url": "https://www.business-standard.com/topic/gaming",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
+        }
+      ]
+    },
+    {
       "url": "https://www.business-standard.com/world-news",
       "contexts": [
         {
@@ -6916,6 +6925,24 @@
       ]
     },
     {
+      "url": "https://www.dazeddigital.com/film-TV",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_GB",
+          "topic": "arts"
+        }
+      ]
+    },
+    {
+      "url": "https://www.dazeddigital.com/music",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_GB",
+          "topic": "arts"
+        }
+      ]
+    },
+    {
       "url": "https://www.dday.it/sezione/gaming",
       "contexts": [
         {
@@ -7995,6 +8022,15 @@
         {
           "surface_id": "NEW_TAB_DE_DE",
           "topic": "arts"
+        }
+      ]
+    },
+    {
+      "url": "https://www.digit.in/en/gaming",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
         }
       ]
     },
@@ -9268,15 +9304,6 @@
       ]
     },
     {
-      "url": "https://www.eleconomista.es/salud-bienestar/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ES",
-          "topic": "health"
-        }
-      ]
-    },
-    {
       "url": "https://www.eleconomista.es/tecnologia/",
       "contexts": [
         {
@@ -9561,23 +9588,6 @@
         {
           "surface_id": "NEW_TAB_IT_IT",
           "topic": "arts"
-        }
-      ]
-    },
-    {
-      "url": "https://www.elle.de/decoration",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_AT",
-          "topic": "home"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "home"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "home"
         }
       ]
     },
@@ -10017,15 +10027,6 @@
       ]
     },
     {
-      "url": "https://www.elmundo.es/economia/ahorro-y-consumo.html",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ES",
-          "topic": "finance"
-        }
-      ]
-    },
-    {
       "url": "https://www.elmundo.es/economia/empresas.html",
       "contexts": [
         {
@@ -10334,6 +10335,10 @@
     {
       "url": "https://www.empireonline.com/movies/news/",
       "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_GB",
+          "topic": "arts"
+        },
         {
           "surface_id": "NEW_TAB_EN_US",
           "topic": "movies"
@@ -11911,6 +11916,15 @@
       ]
     },
     {
+      "url": "https://www.financialexpress.com/about/gaming/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
+        }
+      ]
+    },
+    {
       "url": "https://financialpost.com/category/commodities/energy/",
       "contexts": [
         {
@@ -13409,6 +13423,15 @@
         {
           "surface_id": "NEW_TAB_PL_PL",
           "topic": "business"
+        }
+      ]
+    },
+    {
+      "url": "https://www.gadgets360.com/games",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
         }
       ]
     },
@@ -15546,6 +15569,15 @@
       ]
     },
     {
+      "url": "https://www.hindustantimes.com/topic/gaming",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
+        }
+      ]
+    },
+    {
       "url": "https://www.hindustantimes.com/topic/parenting/news",
       "contexts": [
         {
@@ -17306,6 +17338,15 @@
       ]
     },
     {
+      "url": "https://indianexpress.com/section/gaming/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
+        }
+      ]
+    },
+    {
       "url": "https://indianexpress.com/section/health-wellness/?ref=bun_home",
       "contexts": [
         {
@@ -17410,6 +17451,24 @@
         {
           "surface_id": "NEW_TAB_EN_INTL",
           "topic": "education-science"
+        }
+      ]
+    },
+    {
+      "url": "https://www.indiatodaygaming.com/news",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
+        }
+      ]
+    },
+    {
+      "url": "https://www.indiatvnews.com/topic/gaming",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
         }
       ]
     },
@@ -18961,24 +19020,6 @@
       ]
     },
     {
-      "url": "https://www.larazon.es/salud/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ES",
-          "topic": "health"
-        }
-      ]
-    },
-    {
-      "url": "https://www.larazon.es/tecnologia/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ES",
-          "topic": "tech"
-        }
-      ]
-    },
-    {
       "url": "https://larevuedesmedias.ina.fr/",
       "contexts": [
         {
@@ -19056,15 +19097,6 @@
         {
           "surface_id": "NEW_TAB_IT_IT",
           "topic": "travel"
-        }
-      ]
-    },
-    {
-      "url": "https://www.latercera.com/canal/el-deportivo/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ROW",
-          "topic": "sports"
         }
       ]
     },
@@ -19209,15 +19241,6 @@
         {
           "surface_id": "NEW_TAB_ES_ES",
           "topic": "education"
-        }
-      ]
-    },
-    {
-      "url": "https://www.lavanguardia.com/magazine/bienestar",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_ES_ES",
-          "topic": "health"
         }
       ]
     },
@@ -22144,6 +22167,15 @@
         {
           "surface_id": "NEW_TAB_PL_PL",
           "topic": "finance"
+        }
+      ]
+    },
+    {
+      "url": "https://www.moneycontrol.com/mc-buzz/insights/gaming/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
         }
       ]
     },
@@ -27240,6 +27272,15 @@
       ]
     },
     {
+      "url": "https://www.radiotimes.com/technology/gaming/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_GB",
+          "topic": "hobbies"
+        }
+      ]
+    },
+    {
       "url": "https://www.radiozet.pl/",
       "contexts": [
         {
@@ -27715,6 +27756,15 @@
         {
           "surface_id": "NEW_TAB_DE_DE",
           "topic": "government"
+        }
+      ]
+    },
+    {
+      "url": "https://www.respawn.outlookindia.com/topic/gaming",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
         }
       ]
     },
@@ -28390,23 +28440,6 @@
     },
     {
       "url": "https://www.rollingstone.de/film-serie/film-serien-listen/",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_DE_AT",
-          "topic": "arts"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_CH",
-          "topic": "arts"
-        },
-        {
-          "surface_id": "NEW_TAB_DE_DE",
-          "topic": "arts"
-        }
-      ]
-    },
-    {
-      "url": "https://www.rollingstone.de/musik/musik-news/",
       "contexts": [
         {
           "surface_id": "NEW_TAB_DE_AT",
@@ -29235,6 +29268,15 @@
       "contexts": [
         {
           "surface_id": "NEW_TAB_PL_PL",
+          "topic": "health"
+        }
+      ]
+    },
+    {
+      "url": "https://www.sabervivirtv.com",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_ES_ES",
           "topic": "health"
         }
       ]
@@ -31426,6 +31468,15 @@
         {
           "surface_id": "NEW_TAB_DE_DE",
           "topic": "sports"
+        }
+      ]
+    },
+    {
+      "url": "https://www.sportskeeda.com/esports",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
         }
       ]
     },
@@ -35164,6 +35215,15 @@
       ]
     },
     {
+      "url": "https://www.thehansindia.com/tags/gaming-news",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
+        }
+      ]
+    },
+    {
       "url": "https://www.thehindu.com/",
       "contexts": [
         {
@@ -36454,6 +36514,15 @@
       ]
     },
     {
+      "url": "https://timesofindia.indiatimes.com/technology/gaming",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_EN_INTL",
+          "topic": "hobbies"
+        }
+      ]
+    },
+    {
       "url": "https://www.tischtennis.de/aktuelles/topsport/nationalteams.html",
       "contexts": [
         {
@@ -37600,105 +37669,6 @@
       ]
     },
     {
-      "url": "https://www.vanityfair.it/beauty-benessere/alimentazione",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "health"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/beauty-benessere/fitness",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "health"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/beauty-benessere/salute",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "health"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/cibo-viaggi/ricette",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "food"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/cibo-viaggi/vacanze",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "travel"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/lifestyle/casa-design",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "home"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/lifestyle/hi-tech",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "tech"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/news/lavoro",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "finance"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/news/sport",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "sports"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/show/arte-cultura",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "arts"
-        }
-      ]
-    },
-    {
-      "url": "https://www.vanityfair.it/show/musica",
-      "contexts": [
-        {
-          "surface_id": "NEW_TAB_IT_IT",
-          "topic": "arts"
-        }
-      ]
-    },
-    {
       "url": "https://vanmag.com/go/",
       "contexts": [
         {
@@ -38789,6 +38759,15 @@
         {
           "surface_id": "NEW_TAB_DE_CH",
           "topic": "health"
+        }
+      ]
+    },
+    {
+      "url": "https://web.de/magazine/politik/",
+      "contexts": [
+        {
+          "surface_id": "NEW_TAB_DE_DE",
+          "topic": "government"
         }
       ]
     },
