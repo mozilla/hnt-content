@@ -13,22 +13,22 @@
   "dependencies": {
     "@sentry/node": "^10.58.0",
     "crawl-common": "workspace:*",
-    "metrics": "workspace:*",
-    "sentry": "workspace:*",
     "express": "^5.1.0",
-    "zyte": "workspace:*",
+    "metrics": "workspace:*",
     "pubsub": "workspace:*",
-    "redis-state": "workspace:*"
+    "redis-state": "workspace:*",
+    "sentry": "workspace:*",
+    "zyte": "workspace:*"
   },
   "devDependencies": {
-    "eslint": "^10.0.0",
-    "typescript": "^5.8.0",
-    "tsx": "^4.0.0",
-    "vitest": "^4.1.2",
-    "@types/supertest": "^6.0.0",
-    "supertest": "^7.0.0",
-    "@testcontainers/redis": "^11.14.0",
+    "@testcontainers/redis": "^12.2.3",
     "@types/express": "^5.0.0",
-    "@types/node": "^24.12.0"
+    "@types/node": "^24.12.0",
+    "@types/supertest": "^6.0.0",
+    "eslint": "^10.0.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.12"
   }
 }
