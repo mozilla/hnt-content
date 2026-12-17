@@ -1,0 +1,87 @@
+name: Build image
+
+# Build the image on pushes to main and dev, and publish main's build as
+# "latest", which stage and prod deploy. Anyone with write access can
+# force-push dev and so run any code in this file, which is why the build job
+# holds no registry credential. Dev builds are published by
+# push-dev-image.yml.
+on:
+  push:
+    branches:
+      - main
+      - dev
+
+permissions: {}
+
+# Cancel a running build when a newer push to the same branch arrives, so an
+# older build cannot finish last and publish older code under the channel tag.
+concurrency:
+  group: build-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Not named "build": the main ruleset requires a check with that name from
+  # pull-request.yml, and a dev push of a PR's commit must not satisfy it.
+  build-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Build Docker image
+        run: |
+          docker build . --build-arg GIT_SHA="${GIT_SHA}" -t hnt-content:build
+          docker save -o image.tar hnt-content:build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: image.tar
+          if-no-files-found: error
+          # Both publishers download the image within minutes; one day leaves
+          # time to rerun a failed publish without storing large artifacts.
+          retention-days: 1
+
+  push-latest:
+    needs: build-image
+    # Skip the job on dev pushes, which publish through push-dev-image.yml.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Google grants the registry write credential only to jobs in the build
+    # environment, which admits only the branch main. A job on dev, or on a
+    # tag named main, is rejected even if its copy of this file drops the if.
+    environment: build
+    # id-token: write lets the job request the GitHub OIDC token that Google
+    # exchanges for the registry credential.
+    permissions:
+      id-token: write
+    env:
+      IMAGE: us-docker.pkg.dev/moz-fx-hnt-prod/hnt-prod/hnt-content
+      GIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+
+      - name: Tag image
+        run: |
+          docker load -i image.tar
+          docker tag hnt-content:build "${IMAGE}:${GIT_SHA}"
+          docker tag hnt-content:build "${IMAGE}:latest"
+
+      - name: Push images to GAR
+        uses: mozilla/deploy-actions/docker-push@4784cb70739a4f32ce010921f60fb1ebbc791a38 # v6.2.2
+        with:
+          project_id: moz-fx-hnt-prod
+          # The sha tag goes first because cancel-in-progress can stop the job
+          # between pushes, and "latest" must not deploy an image that no sha
+          # tag identifies.
+          image_tags: |-
+            ${{ env.IMAGE }}:${{ env.GIT_SHA }}
+            ${{ env.IMAGE }}:latest
+          workload_identity_pool_project_number: ${{ vars.GCPV2_WORKLOAD_IDENTITY_POOL_PROJECT_NUMBER }}

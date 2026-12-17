@@ -1,0 +1,10 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Mozilla's GitHub Actions security checklist asks for a 7-day cooldown,
+    # so a compromised release is likely caught before we adopt it.
+    cooldown:
+      default-days: 7

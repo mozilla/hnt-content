@@ -374,7 +374,7 @@ workers, sets `WORKER_ROLE` to choose its role. Deployment is GitOps: a merge to
 | Step | What happens | Where to find it |
 |---|---|---|
 | Source | Scheduler and worker code in one monorepo | [hnt-content](https://github.com/mozilla/hnt-content) |
-| Build | GitHub Actions builds one image on every merge to `main` | [deploy.yml](https://github.com/mozilla/hnt-content/blob/main/.github/workflows/deploy.yml) |
+| Build | GitHub Actions builds one image on every merge to `main` | [build-image.yml](https://github.com/mozilla/hnt-content/blob/main/.github/workflows/build-image.yml) |
 | Image | One image for every environment, kept in the **prod** project's registry | [Artifact Registry](https://console.cloud.google.com/artifacts/docker/moz-fx-hnt-prod/us/hnt-prod?project=moz-fx-hnt-prod) |
 | Deploy | ArgoCD Image Updater spots the new digest and syncs the Helm chart | [Helm chart](https://github.com/mozilla/webservices-infra/tree/main/hnt/k8s/hnt), [tenant and image updater](https://github.com/mozilla/global-platform-admin/blob/main/tenants/hnt.yaml) |
 | Cloud resources | Pub/Sub, Redis, BigQuery, and secrets, defined as Terraform | [webservices-infra](https://github.com/mozilla/webservices-infra/tree/main/hnt/tf) |
