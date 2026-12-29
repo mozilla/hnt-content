@@ -54,7 +54,7 @@ stale.
 - [Redis](https://console.cloud.google.com/memorystore/redis/locations/us-west1/instances/hnt-prod-prod/details/monitoring?project=moz-fx-hnt-prod)
 - [BigQuery](https://console.cloud.google.com/bigquery?project=moz-fx-hnt-prod)
 - [Privileged Access Manager](https://console.cloud.google.com/iam-admin/pam/entitlements/my?project=moz-fx-hnt-prod),
-  for temporary grants such as Pub/Sub access
+  for temporary grants such as Pub/Sub access or BigQuery writes
 
 **Queues and topics**
 
@@ -346,6 +346,18 @@ means writing a script that reads `prod-crawl-article-dead-letter` with
 `prod-crawl-article` with `gcloud pubsub topics publish`. Like skipping, this
 needs a grant in
 [PAM](https://console.cloud.google.com/iam-admin/pam/entitlements/my?project=moz-fx-hnt-prod).
+
+### Run a data migration
+
+Data migrations are SQL files in
+[migrations](https://github.com/mozilla/hnt-content/tree/main/migrations),
+reviewed in a pull request like any other change. After the pull request
+merges, run the file in the
+[BigQuery console](https://console.cloud.google.com/bigquery?project=moz-fx-hnt-prod).
+Developers have no standing write access to prod BigQuery, so first request a
+grant in
+[PAM](https://console.cloud.google.com/iam-admin/pam/entitlements/my?project=moz-fx-hnt-prod).
+Dev and stage need no grant.
 
 ## Inspect the latest rows in BigQuery
 
